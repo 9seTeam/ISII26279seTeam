@@ -25,19 +25,31 @@ namespace AppForSEII.API.Data {
             catch (Exception ex) {
                 logger.LogError(ex, "An error occurred seeding the 3D models in the Database.");
             }
-          
-            try{
+
+            try {
                 SeedImpresoras3D(dbContext);
             }
             catch (Exception ex) {
                 logger.LogError(ex, "An error occurred seeding the Impresoras3D in the Database.");
             }
- 
+
             try {
                 SeedAccesorios(dbContext);
             }
             catch (Exception ex) {
                 logger.LogError(ex, "An error occurred seeding the Accesorios in the Database.");
+            }
+
+            try {
+                var elena = dbContext.Users.OfType<ApplicationUser>().FirstOrDefault(u => u.UserName == "elena@uclm.es");
+                var peter = dbContext.Users.OfType<ApplicationUser>().FirstOrDefault(u => u.UserName == "peter@uclm.es");
+                if (elena == null || peter == null)
+                    logger.LogError("An error occurred seeding the CompraAccesorios in the Database: user does not exist");
+                else
+                    SeedCompraAccesorios(dbContext, elena, peter);
+            }
+            catch (Exception ex) {
+                logger.LogError(ex, "An error occurred seeding the CompraAccesorios in the Database.");
             }
 
             try {
@@ -95,43 +107,81 @@ namespace AppForSEII.API.Data {
             }
 
         }
-        
+
         public static void SeedAccesorios(ApplicationDbContext dbcontext) {
 
-    if (dbcontext.Accesorios.FirstOrDefault(a => a.Nombre == "Boquilla pfa") == null) {
-        Accesorio accesorio = new Accesorio(
-            "Boquilla pfa",
-            CategoriaAccesorio.Boquillas,
-            "Resina",
-            20,
-            8.50m);
+            if (dbcontext.Accesorios.FirstOrDefault(a => a.Nombre == "Boquilla pfa") == null) {
+                Accesorio accesorio = new Accesorio(
+                    "Boquilla pfa",
+                    CategoriaAccesorio.Boquillas,
+                    "Resina",
+                    20,
+                    8.50m);
 
-        dbcontext.Accesorios.Add(accesorio);
+                dbcontext.Accesorios.Add(accesorio);
+            }
+
+            if (dbcontext.Accesorios.FirstOrDefault(a => a.Nombre == "Allen") == null) {
+                Accesorio accesorio = new Accesorio(
+                    "Allen",
+                    CategoriaAccesorio.Herramientas,
+                    "Universal",
+                    10,
+                    25.00m);
+
+                dbcontext.Accesorios.Add(accesorio);
+            }
+
+            if (dbcontext.Accesorios.FirstOrDefault(a => a.Nombre == "LimpiaFull") == null) {
+                Accesorio accesorio = new Accesorio(
+                    "LimpiaFull",
+                    CategoriaAccesorio.KitsLimpieza,
+                    "Universal",
+                    15,
+                    18.00m);
+
+                dbcontext.Accesorios.Add(accesorio);
+            }
+
+            dbcontext.SaveChanges();
+        }
+
+       public static void SeedCompraAccesorios(ApplicationDbContext dbcontext, ApplicationUser elena, ApplicationUser peter) {
+        if (dbcontext.CompraAccesorioss.FirstOrDefault(c => c.Id == 1) == null) {
+            
+        var boquilla = dbcontext.Accesorios.FirstOrDefault(a => a.Nombre == "Boquilla pfa");
+        var allen = dbcontext.Accesorios.FirstOrDefault(a => a.Nombre == "Allen");
+        var limpieza = dbcontext.Accesorios.FirstOrDefault(a => a.Nombre == "LimpiaFull");
+
+        if (boquilla == null || allen == null || limpieza == null)
+        {
+            return;
+        }
+
+        CompraAccesorios compra1 = new CompraAccesorios("Elena", "Navarro Martínez", "Calle Mayor 3, Albacete", "600123456", MetodoPago.TarjetaCredito);
+        compra1.ClienteId = elena.Id;
+        compra1.Lineas.Add(new LineaCompraAccesorio(2, boquilla.Precio, 2 * boquilla.Precio) { AccesorioId = boquilla.Id });
+        compra1.Lineas.Add(new LineaCompraAccesorio(1, limpieza.Precio, 1 * limpieza.Precio) { AccesorioId = limpieza.Id });
+        compra1.PrecioTotal = compra1.Lineas.Sum(l => l.Subtotal);
+        dbcontext.CompraAccesorioss.Add(compra1);
+        dbcontext.SaveChanges();
+
+        CompraAccesorios compra2 = new CompraAccesorios("Peter", "Jackson", "Calle Mayor 12, Albacete", "611222333", MetodoPago.PayPal);
+        compra2.ClienteId = peter.Id;
+        compra2.Lineas.Add(new LineaCompraAccesorio(1, allen.Precio, 1 * allen.Precio) { AccesorioId = allen.Id });
+        compra2.Lineas.Add(new LineaCompraAccesorio(2, limpieza.Precio, 2 * limpieza.Precio) { AccesorioId = limpieza.Id });
+        compra2.PrecioTotal = compra2.Lineas.Sum(l => l.Subtotal);
+        dbcontext.CompraAccesorioss.Add(compra2);
+        dbcontext.SaveChanges();
+
+        CompraAccesorios compra3 = new CompraAccesorios("Elena", "Navarro Martínez", "Calle Mayor 3, Albacete", "600123456", MetodoPago.Bizum);
+        compra3.ClienteId = elena.Id;
+        compra3.Lineas.Add(new LineaCompraAccesorio(3, boquilla.Precio, 3 * boquilla.Precio) { AccesorioId = boquilla.Id });
+        compra3.Lineas.Add(new LineaCompraAccesorio(2, allen.Precio, 2 * allen.Precio) { AccesorioId = allen.Id });
+        compra3.PrecioTotal = compra3.Lineas.Sum(l => l.Subtotal);
+        dbcontext.CompraAccesorioss.Add(compra3);
+        dbcontext.SaveChanges();
     }
-
-    if (dbcontext.Accesorios.FirstOrDefault(a => a.Nombre == "Allen") == null) {
-        Accesorio accesorio = new Accesorio(
-            "Allen",
-            CategoriaAccesorio.Herramientas,
-            "Universal",
-            10,
-            25.00m);
-
-        dbcontext.Accesorios.Add(accesorio);
-    }
-
-    if (dbcontext.Accesorios.FirstOrDefault(a => a.Nombre == "LimpiaFull") == null) {
-        Accesorio accesorio = new Accesorio(
-            "LimpiaFull",
-            CategoriaAccesorio.KitsLimpieza,
-            "Universal",
-            15,
-            18.00m);
-
-        dbcontext.Accesorios.Add(accesorio);
-    }
-
-    dbcontext.SaveChanges();
 }
 
         public static void SeedImpresoras3D(ApplicationDbContext dbcontext) {
@@ -170,44 +220,42 @@ namespace AppForSEII.API.Data {
                 9.00m);
 
                 dbcontext.Impresoras3Ds.Add(impresora);
-            }        
+            }
 
             dbcontext.SaveChanges();
         }
 
-    
+        public static void SeedPiezas3D(ApplicationDbContext dbcontext) {
 
-    public static void SeedPiezas3D(ApplicationDbContext dbcontext) {
+            if (dbcontext.Piezas3Ds.FirstOrDefault(p => p.Nombre == "Brazo de Dragon") == null) {
+                Pieza3D pieza = new Pieza3D(
+                    "Brazo de Dragon",
+                    45m,
+                    CategoriaPieza.MiniaturasYMaquetas);
 
-    if (dbcontext.Piezas3Ds.FirstOrDefault(p => p.Nombre == "Brazo de Dragon") == null) {
-        Pieza3D pieza = new Pieza3D(
-            "Brazo de Dragon",
-            45m,
-            CategoriaPieza.MiniaturasYMaquetas);
+                dbcontext.Piezas3Ds.Add(pieza);
+            }
 
-        dbcontext.Piezas3Ds.Add(pieza);
-    }
+            if (dbcontext.Piezas3Ds.FirstOrDefault(p => p.Nombre == "Base Torre de Pisa") == null) {
+                Pieza3D pieza = new Pieza3D(
+                    "Base Torre de Pisa",
+                    80m,
+                    CategoriaPieza.Decoracion);
 
-    if (dbcontext.Piezas3Ds.FirstOrDefault(p => p.Nombre == "Base Torre de Pisa") == null) {
-        Pieza3D pieza = new Pieza3D(
-            "Base Torre de Pisa",
-            80m,
-            CategoriaPieza.Decoracion);
+                dbcontext.Piezas3Ds.Add(pieza);
+            }
 
-        dbcontext.Piezas3Ds.Add(pieza);
-    }
+            if (dbcontext.Piezas3Ds.FirstOrDefault(p => p.Nombre == "Reina Ajedrez") == null) {
+                Pieza3D pieza = new Pieza3D(
+                    "Reina Ajedrez",
+                    15m,
+                    CategoriaPieza.MiniaturasYMaquetas);
 
-    if (dbcontext.Piezas3Ds.FirstOrDefault(p => p.Nombre == "Reina Ajedrez") == null) {
-        Pieza3D pieza = new Pieza3D(
-            "Reina Ajedrez",
-            15m,
-            CategoriaPieza.MiniaturasYMaquetas);
+                dbcontext.Piezas3Ds.Add(pieza);
+            }
 
-        dbcontext.Piezas3Ds.Add(pieza);
-    }
-
-    dbcontext.SaveChanges();
-}
+            dbcontext.SaveChanges();
+        }
 
         public static void SeedModelos3D(ApplicationDbContext dbContext) {
             // Evita duplicar datos si la aplicación se arranca varias veces
@@ -215,21 +263,19 @@ namespace AppForSEII.API.Data {
                 return;
             }
 
-           
+
             dbContext.SaveChanges();   // necesario para que las licencias tengan Id
 
             var licenciaPersonal = new LicenciaModelo3D("Uso personal", DateTime.Now.AddYears(1));
             var licenciaTemporal = new LicenciaModelo3D("Licencia temporal", DateTime.Now.AddDays(20));
 
             dbContext.Modelos3Ds.AddRange(
-                new Modelo3D { Nombre = "Dragon articulado", Categoria = "Miniaturas", Formato = FormatoModelo3D.STL, Precio = 9.99m, Licencia = licenciaPersonal},
-                new Modelo3D { Nombre = "Torre de Pisa figura", Categoria = "Decoracion", Formato = FormatoModelo3D.OBJ, Precio = 4.50m, Licencia = licenciaPersonal},
-                new Modelo3D { Nombre = "Pack figuras ajedrez", Categoria = "Miniaturas", Formato = FormatoModelo3D.TresMF, Precio = 14.90m,Licencia = licenciaTemporal}
+                new Modelo3D { Nombre = "Dragon articulado", Categoria = "Miniaturas", Formato = FormatoModelo3D.STL, Precio = 9.99m, Licencia = licenciaPersonal },
+                new Modelo3D { Nombre = "Torre de Pisa figura", Categoria = "Decoracion", Formato = FormatoModelo3D.OBJ, Precio = 4.50m, Licencia = licenciaPersonal },
+                new Modelo3D { Nombre = "Pack figuras ajedrez", Categoria = "Miniaturas", Formato = FormatoModelo3D.TresMF, Precio = 14.90m, Licencia = licenciaTemporal }
             );
             dbContext.SaveChanges();
         }
-
-
 
     }
 }
