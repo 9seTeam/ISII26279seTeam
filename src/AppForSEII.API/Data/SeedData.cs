@@ -53,6 +53,18 @@ namespace AppForSEII.API.Data {
             }
 
             try {
+                var elena = dbContext.Users.OfType<ApplicationUser>().FirstOrDefault(u => u.UserName == "elena@uclm.es");
+                var peter = dbContext.Users.OfType<ApplicationUser>().FirstOrDefault(u => u.UserName == "peter@uclm.es");
+                if (elena == null || peter == null)
+                    logger.LogError("An error occurred seeding the CompraModelo3D in the Database: user does not exist");
+                else
+                    SeedCompraModelo3D(dbContext, elena, peter);
+            }
+            catch (Exception ex) {
+                logger.LogError(ex, "An error occurred seeding the CompraModelo3D in the Database.");
+            }
+
+            try {
                 SeedPiezas3D(dbContext);
             }
             catch (Exception ex) {
@@ -183,6 +195,43 @@ namespace AppForSEII.API.Data {
         dbcontext.SaveChanges();
     }
 }
+
+        public static void SeedCompraModelo3D(ApplicationDbContext dbcontext, ApplicationUser elena, ApplicationUser peter) {
+            if (dbcontext.CompraModelo3Ds.FirstOrDefault(c => c.Id == 1) == null) {
+
+                var dragon = dbcontext.Modelos3Ds.FirstOrDefault(m => m.Nombre == "Dragon articulado");
+                var torre = dbcontext.Modelos3Ds.FirstOrDefault(m => m.Nombre == "Torre de Pisa figura");
+                var ajedrez = dbcontext.Modelos3Ds.FirstOrDefault(m => m.Nombre == "Pack figuras ajedrez");
+
+                if (dragon == null || torre == null || ajedrez == null) {
+                    return;
+                }
+
+                CompraModelo3D compra1 = new CompraModelo3D("Elena", "Navarro Martínez", "elena@uclm.es", "Calle Mayor 3, Albacete", "Modelos para imprimir en casa", MetodoPago.TarjetaCredito);
+                compra1.ClienteId = elena.Id;
+                compra1.Lineas.Add(new LineaCompraModelo(2, dragon.Precio, 2 * dragon.Precio) { Modelo3DId = dragon.Id });
+                compra1.Lineas.Add(new LineaCompraModelo(1, torre.Precio, 1 * torre.Precio) { Modelo3DId = torre.Id });
+                compra1.PrecioTotal = compra1.Lineas.Sum(l => l.Subtotal);
+                dbcontext.CompraModelo3Ds.Add(compra1);
+                dbcontext.SaveChanges();
+
+                CompraModelo3D compra2 = new CompraModelo3D("Peter", "Jackson", "peter@uclm.es", "Calle Mayor 12, Albacete", null, MetodoPago.PayPal);
+                compra2.ClienteId = peter.Id;
+                compra2.Lineas.Add(new LineaCompraModelo(1, ajedrez.Precio, 1 * ajedrez.Precio) { Modelo3DId = ajedrez.Id });
+                compra2.Lineas.Add(new LineaCompraModelo(2, torre.Precio, 2 * torre.Precio) { Modelo3DId = torre.Id });
+                compra2.PrecioTotal = compra2.Lineas.Sum(l => l.Subtotal);
+                dbcontext.CompraModelo3Ds.Add(compra2);
+                dbcontext.SaveChanges();
+
+                CompraModelo3D compra3 = new CompraModelo3D("Elena", "Navarro Martínez", "elena@uclm.es", "Calle Mayor 3, Albacete", "Regalo para un amigo", MetodoPago.Bizum);
+                compra3.ClienteId = elena.Id;
+                compra3.Lineas.Add(new LineaCompraModelo(3, dragon.Precio, 3 * dragon.Precio) { Modelo3DId = dragon.Id });
+                compra3.Lineas.Add(new LineaCompraModelo(1, ajedrez.Precio, 1 * ajedrez.Precio) { Modelo3DId = ajedrez.Id });
+                compra3.PrecioTotal = compra3.Lineas.Sum(l => l.Subtotal);
+                dbcontext.CompraModelo3Ds.Add(compra3);
+                dbcontext.SaveChanges();
+            }
+        }
 
         public static void SeedImpresoras3D(ApplicationDbContext dbcontext) {
 
