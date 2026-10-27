@@ -1,43 +1,25 @@
 namespace AppForSEII.API.DTOs;
-public class CompraAccesoriosDetailDTO
+public class CompraAccesoriosDetailDTO : CompraAccesoriosCreateDTO
 {
-    public CompraAccesoriosDetailDTO(int id, DateTime fechaCompra, string nombreCliente,
-        string apellidosCliente, string direccionEnvio, string numeroTelefono,
+     public CompraAccesoriosDetailDTO(int id, DateTime fechaCompra, string userNameCliente,
+        string nombreCliente, string apellidosCliente, string direccionEnvio, string numeroTelefono,
         MetodoPago metodoPago, IList<CompraAccesoriosItemDTO> items)
+        : base(userNameCliente,
+               nombreCliente,
+               apellidosCliente,
+               direccionEnvio,
+               numeroTelefono,
+               metodoPago,
+               items)
     {
         Id = id;
         FechaCompra = fechaCompra;
-        NombreCliente = nombreCliente ?? throw new ArgumentNullException(nameof(nombreCliente));
-        ApellidosCliente = apellidosCliente ?? throw new ArgumentNullException(nameof(apellidosCliente));
-        DireccionEnvio = direccionEnvio ?? throw new ArgumentNullException(nameof(direccionEnvio));
-        NumeroTelefono = numeroTelefono ?? throw new ArgumentNullException(nameof(numeroTelefono));
-        MetodoPago = metodoPago;
-        Items = items ?? throw new ArgumentNullException(nameof(items));
     }
 
-    public int Id { get; set; }
+
+     public int Id { get; set; }
 
     public DateTime FechaCompra { get; set; }
-
-    public string NombreCliente { get; set; }
-
-    public string ApellidosCliente { get; set; }
-
-    public string DireccionEnvio { get; set; }
-
-    public string NumeroTelefono { get; set; }
-
-    public MetodoPago MetodoPago { get; set; }
-
-    public IList<CompraAccesoriosItemDTO> Items { get; set; }
-
-    public decimal PrecioTotal
-    {
-        get
-        {
-            return Items.Sum(i => i.Subtotal);
-        }
-    }
 
     private static bool CompararFecha(DateTime f1, DateTime f2)
     {
@@ -47,19 +29,13 @@ public class CompraAccesoriosDetailDTO
     public override bool Equals(object? obj)
     {
         return obj is CompraAccesoriosDetailDTO dto &&
+               base.Equals(obj) &&
                Id == dto.Id &&
-               CompararFecha(FechaCompra, dto.FechaCompra) &&
-               NombreCliente == dto.NombreCliente &&
-               ApellidosCliente == dto.ApellidosCliente &&
-               DireccionEnvio == dto.DireccionEnvio &&
-               NumeroTelefono == dto.NumeroTelefono &&
-               MetodoPago == dto.MetodoPago &&
-               Items.SequenceEqual(dto.Items) &&
-               PrecioTotal == dto.PrecioTotal;
+               CompararFecha(FechaCompra, dto.FechaCompra);
     }
 
     public override int GetHashCode()
     {
-        return HashCode.Combine(Id, NombreCliente, ApellidosCliente, DireccionEnvio, NumeroTelefono, MetodoPago);
+        return HashCode.Combine(base.GetHashCode(), Id, FechaCompra);
     }
 }
