@@ -22,10 +22,12 @@ public class CompraAccesoriosController : ControllerBase
     {
         var compra = await _context.CompraAccesorioss
             .Where(c => c.Id == id)
-            .Include(c => c.Lineas)              
-                .ThenInclude(l => l.Accesorio)     
-            .Select(c => new CompraAccesoriosDetailDTO(c.Id, c.FechaCompra, c.NombreCliente,
-                c.ApellidosCliente, c.DireccionEnvio, c.NumeroTelefono, c.MetodoPago,
+            .Include(c => c.Lineas)                
+                .ThenInclude(l => l.Accesorio)    
+            .Select(c => new CompraAccesoriosDetailDTO(c.Id, c.FechaCompra,
+                _context.ApplicationUsers.Where(u => u.Id == c.ClienteId)
+                                         .Select(u => u.UserName).FirstOrDefault() ?? string.Empty,
+                c.NombreCliente, c.ApellidosCliente, c.DireccionEnvio, c.NumeroTelefono, c.MetodoPago,
                 c.Lineas
                     .Select(l => new CompraAccesoriosItemDTO(l.Accesorio.Id, l.Accesorio.Nombre,
                         l.Accesorio.Categoria, l.Accesorio.Compatibilidad,
