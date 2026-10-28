@@ -29,8 +29,11 @@ public class ReservaImpresorasController : ControllerBase
             .Where(r => r.Id == id)
             .Include(r => r.Lineas)                // join con LineaReserva
                 .ThenInclude(l => l.Impresora)     // y luego con Impresora3D
-            .Select(r => new ReservaImpresoraDetailDTO(r.Id, r.FechaReserva, r.NombreCliente,
-                r.ApellidosCliente, r.DireccionFacturacion, r.Metodo,
+            .Select(r => new ReservaImpresoraDetailDTO(r.Id, r.FechaReserva,
+                // el UserName del cliente se busca por ClienteId
+                _context.ApplicationUsers.Where(u => u.Id == r.ClienteId)
+                                         .Select(u => u.UserName).FirstOrDefault() ?? string.Empty,
+                r.NombreCliente, r.ApellidosCliente, r.DireccionFacturacion, r.Metodo,
                 r.Lineas
                     .Select(l => new ReservaImpresoraItemDTO(l.Impresora.Id, l.Impresora.Nombre,
                         l.Impresora.Modelo, l.Impresora.Tipo, l.Impresora.Descripcion,
