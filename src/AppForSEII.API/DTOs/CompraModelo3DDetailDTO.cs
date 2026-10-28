@@ -1,48 +1,26 @@
 namespace AppForSEII.API.DTOs;
-
-public class CompraModelo3DDetailDTO
+public class CompraModelo3DDetailDTO : CompraModelo3DCreateDTO
 {
     public CompraModelo3DDetailDTO(int id, DateTime fechaCompra, string nombreCliente,
         string apellidosCliente, string correoElectronico, string direccionFacturacion,
         string? descripcion, MetodoPago metodoPago, IList<CompraModelo3DItemDTO> items)
+        : base(nombreCliente,
+               apellidosCliente,
+               correoElectronico,
+               direccionFacturacion,
+               descripcion,
+               metodoPago,
+               items)
     {
         Id = id;
         FechaCompra = fechaCompra;
-        NombreCliente = nombreCliente ?? throw new ArgumentNullException(nameof(nombreCliente));
-        ApellidosCliente = apellidosCliente ?? throw new ArgumentNullException(nameof(apellidosCliente));
-        CorreoElectronico = correoElectronico ?? throw new ArgumentNullException(nameof(correoElectronico));
-        DireccionFacturacion = direccionFacturacion ?? throw new ArgumentNullException(nameof(direccionFacturacion));
-        Descripcion = descripcion;
-        MetodoPago = metodoPago;
-        Items = items ?? throw new ArgumentNullException(nameof(items));
     }
 
     public int Id { get; set; }
 
     public DateTime FechaCompra { get; set; }
 
-    public string NombreCliente { get; set; }
-
-    public string ApellidosCliente { get; set; }
-
-    public string CorreoElectronico { get; set; }
-
-    public string DireccionFacturacion { get; set; }
-
-    public string? Descripcion { get; set; }
-
-    public MetodoPago MetodoPago { get; set; }
-
-    public IList<CompraModelo3DItemDTO> Items { get; set; }
-
-    public decimal PrecioTotal
-    {
-        get
-        {
-            return Items.Sum(i => i.Subtotal);
-        }
-    }
-
+    // la base de datos puede redondear la fecha, por eso se compara con 1 minuto de margen
     private static bool CompararFecha(DateTime f1, DateTime f2)
     {
         return Math.Abs((f1 - f2).TotalMinutes) < 1;
@@ -51,20 +29,13 @@ public class CompraModelo3DDetailDTO
     public override bool Equals(object? obj)
     {
         return obj is CompraModelo3DDetailDTO dto &&
+               base.Equals(obj) &&
                Id == dto.Id &&
-               CompararFecha(FechaCompra, dto.FechaCompra) &&
-               NombreCliente == dto.NombreCliente &&
-               ApellidosCliente == dto.ApellidosCliente &&
-               CorreoElectronico == dto.CorreoElectronico &&
-               DireccionFacturacion == dto.DireccionFacturacion &&
-               Descripcion == dto.Descripcion &&
-               MetodoPago == dto.MetodoPago &&
-               Items.SequenceEqual(dto.Items) &&
-               PrecioTotal == dto.PrecioTotal;
+               CompararFecha(FechaCompra, dto.FechaCompra);
     }
 
     public override int GetHashCode()
     {
-        return HashCode.Combine(Id, NombreCliente, ApellidosCliente, CorreoElectronico, DireccionFacturacion, MetodoPago);
+        return HashCode.Combine(base.GetHashCode(), Id, FechaCompra);
     }
 }
