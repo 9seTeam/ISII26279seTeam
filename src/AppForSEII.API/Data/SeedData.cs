@@ -32,6 +32,18 @@ namespace AppForSEII.API.Data {
             catch (Exception ex) {
                 logger.LogError(ex, "An error occurred seeding the Impresoras3D in the Database.");
             }
+            try {
+                var elena = dbContext.Users.OfType<ApplicationUser>().FirstOrDefault(u => u.UserName == "elena@uclm.es");
+                var peter = dbContext.Users.OfType<ApplicationUser>().FirstOrDefault(u => u.UserName == "peter@uclm.es");
+                if (elena == null || peter == null)
+                    logger.LogError("An error occurred seeding the ReservaImpresora in the Database: user does not exist");
+                else
+                    SeedReservaImpresora(dbContext, elena, peter);
+            }
+            catch (Exception ex) {
+                logger.LogError(ex, "An error occurred seeding the ReservaImpresora in the Database.");
+            }
+
 
             try {
                 SeedAccesorios(dbContext);
@@ -272,6 +284,45 @@ namespace AppForSEII.API.Data {
             }
 
             dbcontext.SaveChanges();
+        }
+        public static void SeedReservaImpresora(ApplicationDbContext dbcontext, ApplicationUser elena, ApplicationUser peter) {
+            if (dbcontext.ReservaImpresoras.FirstOrDefault(r => r.Id == 1) == null) {
+
+                var hp = dbcontext.Impresoras3Ds.FirstOrDefault(i => i.Nombre == "HP");
+                var lenovo = dbcontext.Impresoras3Ds.FirstOrDefault(i => i.Nombre == "Lenovo");
+                var prink = dbcontext.Impresoras3Ds.FirstOrDefault(i => i.Nombre == "Prink");
+
+                if (hp == null || lenovo == null || prink == null) {
+                    return;
+                }
+
+                
+                ReservaImpresora reserva1 = new ReservaImpresora(DateTime.Now, "Elena", "Navarro Martínez", "Calle Mayor 3, Albacete", 0m, MetodoPago.TarjetaCredito);
+                reserva1.ClienteId = elena.Id;
+                reserva1.Lineas.Add(new LineaReserva(TiempoReserva.UnaHora, 1 * hp.PrecioReserva) { ImpresoraId = hp.Id });
+                reserva1.Lineas.Add(new LineaReserva(TiempoReserva.DosHoras, 2 * lenovo.PrecioReserva) { ImpresoraId = lenovo.Id });
+                reserva1.PrecioTotal = reserva1.Lineas.Sum(l => l.PrecioSubtotal);
+                dbcontext.ReservaImpresoras.Add(reserva1);
+                dbcontext.SaveChanges();
+
+                
+                ReservaImpresora reserva2 = new ReservaImpresora(DateTime.Now, "Peter", "Jackson", "Calle Mayor 12, Albacete", 0m, MetodoPago.PayPal);
+                reserva2.ClienteId = peter.Id;
+                reserva2.Lineas.Add(new LineaReserva(TiempoReserva.TresHoras, 3 * prink.PrecioReserva) { ImpresoraId = prink.Id });
+                reserva2.Lineas.Add(new LineaReserva(TiempoReserva.CincoHoras, 5 * hp.PrecioReserva) { ImpresoraId = hp.Id });
+                reserva2.PrecioTotal = reserva2.Lineas.Sum(l => l.PrecioSubtotal);
+                dbcontext.ReservaImpresoras.Add(reserva2);
+                dbcontext.SaveChanges();
+
+            
+                ReservaImpresora reserva3 = new ReservaImpresora(DateTime.Now, "Elena", "Navarro Martínez", "Calle Mayor 3, Albacete", 0m, MetodoPago.Bizum);
+                reserva3.ClienteId = elena.Id;
+                reserva3.Lineas.Add(new LineaReserva(TiempoReserva.UnDia, 24 * hp.PrecioReserva) { ImpresoraId = hp.Id });
+                reserva3.Lineas.Add(new LineaReserva(TiempoReserva.UnaHora, 1 * lenovo.PrecioReserva) { ImpresoraId = lenovo.Id });
+                reserva3.PrecioTotal = reserva3.Lineas.Sum(l => l.PrecioSubtotal);
+                dbcontext.ReservaImpresoras.Add(reserva3);
+                dbcontext.SaveChanges();
+            }
         }
 
         public static void SeedPiezas3D(ApplicationDbContext dbcontext) {
