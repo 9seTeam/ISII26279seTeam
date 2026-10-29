@@ -4,6 +4,8 @@ public class Modelo3D
 {
     public Modelo3D()
     {
+        Nombre = string.Empty;
+        Categoria = string.Empty;
     }
 
     public Modelo3D(string nombre, string categoria, FormatoModelo3D formato, decimal precio, LicenciaModelo3D licencia)

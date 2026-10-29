@@ -4,6 +4,10 @@ public class CompraAccesorios
 {
     public CompraAccesorios()
     {
+        NombreCliente = string.Empty;
+        ApellidosCliente = string.Empty;
+        DireccionEnvio = string.Empty;
+        NumeroTelefono = string.Empty;
     }
 
     public CompraAccesorios(string nombreCliente, string apellidosCliente, string direccionEnvio,

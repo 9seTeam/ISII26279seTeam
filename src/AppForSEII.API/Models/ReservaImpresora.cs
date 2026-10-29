@@ -4,6 +4,10 @@ public class ReservaImpresora
 {
     public ReservaImpresora()
     {
+        NombreCliente = string.Empty;
+        ApellidosCliente = string.Empty;
+        DireccionFacturacion = string.Empty;
+        ClienteId = string.Empty;
     }
 
     public ReservaImpresora(DateTime fechaReserva, string nombreCliente, string apellidosCliente, string direccionFacturacion,

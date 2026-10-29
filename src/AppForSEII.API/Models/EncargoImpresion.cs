@@ -4,6 +4,11 @@ public class EncargoImpresion
 {
     public EncargoImpresion()
     {
+        NombreCliente = string.Empty;
+        ApellidosCliente = string.Empty;
+        DireccionEnvio = string.Empty;
+        NumeroTelefono = string.Empty;
+        Descripcion = string.Empty;
     }
 
     public EncargoImpresion(DateTime fechaEncargo, string nombreCliente, string apellidosCliente, string direccionEnvio, string numeroTelefono, string descripcion, decimal precioTotal, MetodoPago metodoPago)

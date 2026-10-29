@@ -4,6 +4,11 @@ public class CompraModelo3D
 {
     public CompraModelo3D()
     {
+        NombreCliente = string.Empty;
+        ApellidosCliente = string.Empty;
+        CorreoElectronico = string.Empty;
+        DireccionFacturacion = string.Empty;
+        Descripcion = string.Empty;
     }
 
     public CompraModelo3D(string nombreCliente, string apellidosCliente, string correoElectronico,
