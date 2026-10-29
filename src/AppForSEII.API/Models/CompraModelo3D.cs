@@ -9,6 +9,7 @@ public class CompraModelo3D
         CorreoElectronico = string.Empty;
         DireccionFacturacion = string.Empty;
         Descripcion = string.Empty;
+        ClienteId = string.Empty;
     }
 
     public CompraModelo3D(string nombreCliente, string apellidosCliente, string correoElectronico,

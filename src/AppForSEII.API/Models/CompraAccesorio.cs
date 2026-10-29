@@ -8,6 +8,7 @@ public class CompraAccesorios
         ApellidosCliente = string.Empty;
         DireccionEnvio = string.Empty;
         NumeroTelefono = string.Empty;
+        ClienteId = string.Empty;
     }
 
     public CompraAccesorios(string nombreCliente, string apellidosCliente, string direccionEnvio,
