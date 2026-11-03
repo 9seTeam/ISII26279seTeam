@@ -10,9 +10,10 @@ public class EncargoImpresion
         NumeroTelefono = string.Empty;
         Descripcion = string.Empty;
         ClienteId = string.Empty;
+        Cliente = null!;
     }
 
-    public EncargoImpresion(DateTime fechaEncargo, string nombreCliente, string apellidosCliente, string direccionEnvio, string numeroTelefono, string descripcion, decimal precioTotal, MetodoPago metodoPago)
+    public EncargoImpresion(DateTime fechaEncargo, string nombreCliente, string apellidosCliente, string direccionEnvio, string numeroTelefono, string descripcion, decimal precioTotal, MetodoPago metodoPago) : this()
     {
         FechaEncargo = fechaEncargo;
         NombreCliente = nombreCliente;
