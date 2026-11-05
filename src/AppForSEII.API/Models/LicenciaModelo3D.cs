@@ -4,6 +4,7 @@ public class LicenciaModelo3D
 {
     public LicenciaModelo3D()
     {
+        Nombre = string.Empty;
     }
 
     public LicenciaModelo3D(string nombre, DateTime fechaExpiracion)

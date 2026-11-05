@@ -5,7 +5,7 @@ public class Cliente : ApplicationUser
     {
         
     }
-    public Cliente (string id, string nombre, string apellidos, string nombreUsuario, string direccionFac)
+    public Cliente (string id, string nombre, string apellidos, string nombreUsuario, string direccionFac):base(id, nombre, apellidos, nombreUsuario)
     {
         DireccionFacturacion = direccionFac;
     }

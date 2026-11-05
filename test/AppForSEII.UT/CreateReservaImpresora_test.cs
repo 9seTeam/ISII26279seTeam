@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace AppForSEII.UT.ReservaImpresoraController_test
+namespace AppForSEII.UT.ReservaImpresorasController_test
 {
     public class CreateReservaImpresora_test : AppForSEII4SqliteUT
     {
@@ -25,9 +25,9 @@ namespace AppForSEII.UT.ReservaImpresoraController_test
                 new Impresora3D(_impresora2Nombre, "Lenovo X", TipoImpresora.Resina, "Impresora de resina", 0.30m, 7.50m),
             };
 
-            ApplicationUser user = new ApplicationUser("1", "Elena", "Navarro Martínez", _userName);
+            Cliente cliente = new Cliente("1", "Elena", "Navarro Martínez", _userName, _direccion);
 
-            _context.ApplicationUsers.Add(user);
+            _context.Clientes.Add(cliente);
             _context.AddRange(impresoras);
             _context.SaveChanges();
         }
@@ -101,13 +101,13 @@ namespace AppForSEII.UT.ReservaImpresoraController_test
             ILogger<ReservaImpresorasController> logger = mock.Object;
             var controller = new ReservaImpresorasController(_context, logger);
 
-            
+            //the client only sends the id and the reservation time of each impresora, the rest is replaced by the database data
             var reservaDTO = new ReservaImpresorasCreateDTO(_userName, _nombre, _apellidos,
                 _direccion, MetodoPago.TarjetaCredito, new List<ReservaImpresoraItemDTO>() {
                     new ReservaImpresoraItemDTO(1, "string", "string", TipoImpresora.Polimero, "string", TiempoReserva.UnDia, 0m, 0m, 0m),
                     new ReservaImpresoraItemDTO(2, "string", "string", TipoImpresora.Polimero, "string", TiempoReserva.DosHoras, 0m, 0m, 0m) });
 
-            
+            //HP one day = 24 hours x 5,00 = 120,00 and Lenovo two hours = 2 x 7,50 = 15,00
             var expectedReservaDetailDTO = new ReservaImpresoraDetailDTO(1, DateTime.Now, _userName, _nombre, _apellidos,
                 _direccion, MetodoPago.TarjetaCredito, new List<ReservaImpresoraItemDTO>() {
                     new ReservaImpresoraItemDTO(1, _impresora1Nombre, "HP V2", TipoImpresora.Filamento, "Impresora de sobremesa", TiempoReserva.UnDia, 0.25m, 5.00m, 120.00m),

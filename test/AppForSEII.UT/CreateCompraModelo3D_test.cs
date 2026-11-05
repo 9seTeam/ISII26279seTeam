@@ -32,9 +32,9 @@ namespace AppForSEII.UT.CompraModelo3DController_test
                 new Modelo3D(_modelo3Nombre, "Miniaturas", FormatoModelo3D.TresMF, 14.90m, licenciaCaducada),
             };
 
-            ApplicationUser user = new ApplicationUser("1", "Elena", "Navarro Martínez", _correo);
+            Cliente cliente = new Cliente("1", "Elena", "Navarro Martínez", _correo, _direccion);
 
-            _context.ApplicationUsers.Add(user);
+            _context.Clientes.Add(cliente);
             //the licencias are saved too because they are related to the modelos
             _context.AddRange(modelos);
             _context.SaveChanges();

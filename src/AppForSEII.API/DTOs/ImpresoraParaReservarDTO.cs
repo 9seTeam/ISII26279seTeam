@@ -4,6 +4,10 @@ namespace AppForSEII.API.DTOs
     {
         public ImpresoraParaReservarDTO()
         {
+            Nombre = string.Empty;
+            Modelo = string.Empty;
+            Tipo = string.Empty;
+            Descripcion = string.Empty;
         }
         public ImpresoraParaReservarDTO(int id, string nombre, string modelo, string tipo, string descripcion, decimal precioKwh, decimal precioReserva)
         {
@@ -33,7 +37,7 @@ namespace AppForSEII.API.DTOs
     public decimal PrecioReserva { get; set; }
     
 
-    public override bool Equals(object obj)
+    public override bool Equals(object? obj)
     {
         return obj is ImpresoraParaReservarDTO dto &&
                Id == dto.Id &&

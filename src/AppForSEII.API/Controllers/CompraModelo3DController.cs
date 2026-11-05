@@ -22,8 +22,8 @@ public class CompraModelo3DController : ControllerBase
     {
         var compra = await _context.CompraModelo3Ds
             .Where(c => c.Id == id)
-            .Include(c => c.Lineas)                
-                .ThenInclude(l => l.Modelo3D)      
+            .Include(c => c.Lineas)
+                .ThenInclude(l => l.Modelo3D)
             .Select(c => new CompraModelo3DDetailDTO(c.Id, c.FechaCompra, c.NombreCliente,
                 c.ApellidosCliente, c.CorreoElectronico, c.DireccionFacturacion,
                 c.Descripcion, c.MetodoPago,
@@ -57,7 +57,8 @@ public class CompraModelo3DController : ControllerBase
         if (compraCreate.Items.GroupBy(i => i.ModeloId).Any(g => g.Count() > 1))
             ModelState.AddModelError("Items", "Error! A modelo 3D cannot appear more than once, change its number of licenses instead");
 
-        var user = await _context.ApplicationUsers.FirstOrDefaultAsync(u => u.UserName == compraCreate.CorreoElectronico);
+        // el cliente se busca en Clientes porque el constructor de CompraModelo3D necesita un Cliente
+        var user = await _context.Clientes.FirstOrDefaultAsync(u => u.UserName == compraCreate.CorreoElectronico);
         if (user == null)
             ModelState.AddModelError("CorreoElectronico", "Error! The email is not registered");
 
@@ -72,8 +73,7 @@ public class CompraModelo3DController : ControllerBase
 
         CompraModelo3D compra = new CompraModelo3D(compraCreate.NombreCliente, compraCreate.ApellidosCliente,
             compraCreate.CorreoElectronico, compraCreate.DireccionFacturacion,
-            compraCreate.Descripcion, compraCreate.MetodoPago);
-        compra.ClienteId = user!.Id;
+            compraCreate.Descripcion, compraCreate.MetodoPago, user!);
 
         foreach (var item in compraCreate.Items)
         {
@@ -94,10 +94,7 @@ public class CompraModelo3DController : ControllerBase
             else
             {
                 compra.Lineas.Add(new LineaCompraModelo(item.CantidadLicencias, modelo.Precio,
-                    item.CantidadLicencias * modelo.Precio)
-                {
-                    Modelo3D = modelo
-                });
+                    item.CantidadLicencias * modelo.Precio, modelo, compra));
             }
         }
 

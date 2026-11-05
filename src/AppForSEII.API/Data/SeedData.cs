@@ -32,9 +32,10 @@ namespace AppForSEII.API.Data {
             catch (Exception ex) {
                 logger.LogError(ex, "An error occurred seeding the Impresoras3D in the Database.");
             }
+
             try {
-                var elena = dbContext.Users.OfType<ApplicationUser>().FirstOrDefault(u => u.UserName == "elena@uclm.es");
-                var peter = dbContext.Users.OfType<ApplicationUser>().FirstOrDefault(u => u.UserName == "peter@uclm.es");
+                var elena = dbContext.Users.OfType<Cliente>().FirstOrDefault(u => u.UserName == "elena@uclm.es");
+                var peter = dbContext.Users.OfType<Cliente>().FirstOrDefault(u => u.UserName == "peter@uclm.es");
                 if (elena == null || peter == null)
                     logger.LogError("An error occurred seeding the ReservaImpresora in the Database: user does not exist");
                 else
@@ -44,7 +45,6 @@ namespace AppForSEII.API.Data {
                 logger.LogError(ex, "An error occurred seeding the ReservaImpresora in the Database.");
             }
 
-
             try {
                 SeedAccesorios(dbContext);
             }
@@ -53,8 +53,8 @@ namespace AppForSEII.API.Data {
             }
 
             try {
-                var elena = dbContext.Users.OfType<ApplicationUser>().FirstOrDefault(u => u.UserName == "elena@uclm.es");
-                var peter = dbContext.Users.OfType<ApplicationUser>().FirstOrDefault(u => u.UserName == "peter@uclm.es");
+                var elena = dbContext.Users.OfType<Cliente>().FirstOrDefault(u => u.UserName == "elena@uclm.es");
+                var peter = dbContext.Users.OfType<Cliente>().FirstOrDefault(u => u.UserName == "peter@uclm.es");
                 if (elena == null || peter == null)
                     logger.LogError("An error occurred seeding the CompraAccesorios in the Database: user does not exist");
                 else
@@ -65,8 +65,8 @@ namespace AppForSEII.API.Data {
             }
 
             try {
-                var elena = dbContext.Users.OfType<ApplicationUser>().FirstOrDefault(u => u.UserName == "elena@uclm.es");
-                var peter = dbContext.Users.OfType<ApplicationUser>().FirstOrDefault(u => u.UserName == "peter@uclm.es");
+                var elena = dbContext.Users.OfType<Cliente>().FirstOrDefault(u => u.UserName == "elena@uclm.es");
+                var peter = dbContext.Users.OfType<Cliente>().FirstOrDefault(u => u.UserName == "peter@uclm.es");
                 if (elena == null || peter == null)
                     logger.LogError("An error occurred seeding the CompraModelo3D in the Database: user does not exist");
                 else
@@ -101,7 +101,7 @@ namespace AppForSEII.API.Data {
         public static void SeedUsers(UserManager<ApplicationUser> userManager, List<string> roles) {
             //first, it checks the user does not already exist in the DB
             if (userManager.FindByNameAsync("elena@uclm.es").Result == null) {
-                ApplicationUser user = new ApplicationUser("1", "Elena", "Navarro Martínez", "elena@uclm.es");
+                Cliente user = new Cliente("1", "Elena", "Navarro Martínez", "elena@uclm.es", "Calle Mayor 3, Albacete");
                 user.EmailConfirmed = true;
 
                 var result = userManager.CreateAsync(user, "Password1234%");
@@ -116,7 +116,7 @@ namespace AppForSEII.API.Data {
 
             if (userManager.FindByNameAsync("peter@uclm.es").Result == null) {
                 //A customer class has been defined because it has different attributes (purchase, rental, etc.)
-                ApplicationUser user = new ApplicationUser("3", "Peter", "Jackson", "peter@uclm.es");
+                Cliente user = new Cliente("3", "Peter", "Jackson", "peter@uclm.es", "Calle Mayor 12, Albacete");
                 user.EmailConfirmed = true;
 
                 var result = userManager.CreateAsync(user, "OtherPass12$");
@@ -170,45 +170,44 @@ namespace AppForSEII.API.Data {
             dbcontext.SaveChanges();
         }
 
-       public static void SeedCompraAccesorios(ApplicationDbContext dbcontext, ApplicationUser elena, ApplicationUser peter) {
-        if (dbcontext.CompraAccesorioss.FirstOrDefault(c => c.Id == 1) == null) {
-            
-        var boquilla = dbcontext.Accesorios.FirstOrDefault(a => a.Nombre == "Boquilla pfa");
-        var allen = dbcontext.Accesorios.FirstOrDefault(a => a.Nombre == "Allen");
-        var limpieza = dbcontext.Accesorios.FirstOrDefault(a => a.Nombre == "LimpiaFull");
+        public static void SeedCompraAccesorios(ApplicationDbContext dbcontext, Cliente elena, Cliente peter) {
+            if (dbcontext.CompraAccesorioss.FirstOrDefault(c => c.Id == 1) == null) {
 
-        if (boquilla == null || allen == null || limpieza == null)
-        {
-            return;
+                var boquilla = dbcontext.Accesorios.FirstOrDefault(a => a.Nombre == "Boquilla pfa");
+                var allen = dbcontext.Accesorios.FirstOrDefault(a => a.Nombre == "Allen");
+                var limpieza = dbcontext.Accesorios.FirstOrDefault(a => a.Nombre == "LimpiaFull");
+
+                if (boquilla == null || allen == null || limpieza == null) {
+                    return;
+                }
+
+                // Compra 1, de Elena: 2 x 8,50 + 1 x 18,00 = 35,00
+                CompraAccesorios compra1 = new CompraAccesorios("Elena", "Navarro Martínez", "Calle Mayor 3, Albacete", "600123456", MetodoPago.TarjetaCredito, elena);
+                compra1.Lineas.Add(new LineaCompraAccesorio(2, boquilla.Precio, 2 * boquilla.Precio, boquilla, compra1));
+                compra1.Lineas.Add(new LineaCompraAccesorio(1, limpieza.Precio, 1 * limpieza.Precio, limpieza, compra1));
+                compra1.PrecioTotal = compra1.Lineas.Sum(l => l.Subtotal);
+                dbcontext.CompraAccesorioss.Add(compra1);
+                dbcontext.SaveChanges();
+
+                // Compra 2, de Peter: 1 x 25,00 + 2 x 18,00 = 61,00
+                CompraAccesorios compra2 = new CompraAccesorios("Peter", "Jackson", "Calle Mayor 12, Albacete", "611222333", MetodoPago.PayPal, peter);
+                compra2.Lineas.Add(new LineaCompraAccesorio(1, allen.Precio, 1 * allen.Precio, allen, compra2));
+                compra2.Lineas.Add(new LineaCompraAccesorio(2, limpieza.Precio, 2 * limpieza.Precio, limpieza, compra2));
+                compra2.PrecioTotal = compra2.Lineas.Sum(l => l.Subtotal);
+                dbcontext.CompraAccesorioss.Add(compra2);
+                dbcontext.SaveChanges();
+
+                // Compra 3, de Elena: 3 x 8,50 + 2 x 25,00 = 75,50
+                CompraAccesorios compra3 = new CompraAccesorios("Elena", "Navarro Martínez", "Calle Mayor 3, Albacete", "600123456", MetodoPago.Bizum, elena);
+                compra3.Lineas.Add(new LineaCompraAccesorio(3, boquilla.Precio, 3 * boquilla.Precio, boquilla, compra3));
+                compra3.Lineas.Add(new LineaCompraAccesorio(2, allen.Precio, 2 * allen.Precio, allen, compra3));
+                compra3.PrecioTotal = compra3.Lineas.Sum(l => l.Subtotal);
+                dbcontext.CompraAccesorioss.Add(compra3);
+                dbcontext.SaveChanges();
+            }
         }
 
-        CompraAccesorios compra1 = new CompraAccesorios("Elena", "Navarro Martínez", "Calle Mayor 3, Albacete", "600123456", MetodoPago.TarjetaCredito);
-        compra1.ClienteId = elena.Id;
-        compra1.Lineas.Add(new LineaCompraAccesorio(2, boquilla.Precio, 2 * boquilla.Precio) { AccesorioId = boquilla.Id });
-        compra1.Lineas.Add(new LineaCompraAccesorio(1, limpieza.Precio, 1 * limpieza.Precio) { AccesorioId = limpieza.Id });
-        compra1.PrecioTotal = compra1.Lineas.Sum(l => l.Subtotal);
-        dbcontext.CompraAccesorioss.Add(compra1);
-        dbcontext.SaveChanges();
-
-        CompraAccesorios compra2 = new CompraAccesorios("Peter", "Jackson", "Calle Mayor 12, Albacete", "611222333", MetodoPago.PayPal);
-        compra2.ClienteId = peter.Id;
-        compra2.Lineas.Add(new LineaCompraAccesorio(1, allen.Precio, 1 * allen.Precio) { AccesorioId = allen.Id });
-        compra2.Lineas.Add(new LineaCompraAccesorio(2, limpieza.Precio, 2 * limpieza.Precio) { AccesorioId = limpieza.Id });
-        compra2.PrecioTotal = compra2.Lineas.Sum(l => l.Subtotal);
-        dbcontext.CompraAccesorioss.Add(compra2);
-        dbcontext.SaveChanges();
-
-        CompraAccesorios compra3 = new CompraAccesorios("Elena", "Navarro Martínez", "Calle Mayor 3, Albacete", "600123456", MetodoPago.Bizum);
-        compra3.ClienteId = elena.Id;
-        compra3.Lineas.Add(new LineaCompraAccesorio(3, boquilla.Precio, 3 * boquilla.Precio) { AccesorioId = boquilla.Id });
-        compra3.Lineas.Add(new LineaCompraAccesorio(2, allen.Precio, 2 * allen.Precio) { AccesorioId = allen.Id });
-        compra3.PrecioTotal = compra3.Lineas.Sum(l => l.Subtotal);
-        dbcontext.CompraAccesorioss.Add(compra3);
-        dbcontext.SaveChanges();
-    }
-}
-
-        public static void SeedCompraModelo3D(ApplicationDbContext dbcontext, ApplicationUser elena, ApplicationUser peter) {
+        public static void SeedCompraModelo3D(ApplicationDbContext dbcontext, Cliente elena, Cliente peter) {
             if (dbcontext.CompraModelo3Ds.FirstOrDefault(c => c.Id == 1) == null) {
 
                 var dragon = dbcontext.Modelos3Ds.FirstOrDefault(m => m.Nombre == "Dragon articulado");
@@ -219,26 +218,26 @@ namespace AppForSEII.API.Data {
                     return;
                 }
 
-                CompraModelo3D compra1 = new CompraModelo3D("Elena", "Navarro Martínez", "elena@uclm.es", "Calle Mayor 3, Albacete", "Modelos para imprimir en casa", MetodoPago.TarjetaCredito);
-                compra1.ClienteId = elena.Id;
-                compra1.Lineas.Add(new LineaCompraModelo(2, dragon.Precio, 2 * dragon.Precio) { Modelo3DId = dragon.Id });
-                compra1.Lineas.Add(new LineaCompraModelo(1, torre.Precio, 1 * torre.Precio) { Modelo3DId = torre.Id });
+                // Compra 1, de Elena: 2 x 9,99 + 1 x 4,50 = 24,48
+                CompraModelo3D compra1 = new CompraModelo3D("Elena", "Navarro Martínez", "elena@uclm.es", "Calle Mayor 3, Albacete", "Modelos para imprimir en casa", MetodoPago.TarjetaCredito, elena);
+                compra1.Lineas.Add(new LineaCompraModelo(2, dragon.Precio, 2 * dragon.Precio, dragon, compra1));
+                compra1.Lineas.Add(new LineaCompraModelo(1, torre.Precio, 1 * torre.Precio, torre, compra1));
                 compra1.PrecioTotal = compra1.Lineas.Sum(l => l.Subtotal);
                 dbcontext.CompraModelo3Ds.Add(compra1);
                 dbcontext.SaveChanges();
 
-                CompraModelo3D compra2 = new CompraModelo3D("Peter", "Jackson", "peter@uclm.es", "Calle Mayor 12, Albacete", null, MetodoPago.PayPal);
-                compra2.ClienteId = peter.Id;
-                compra2.Lineas.Add(new LineaCompraModelo(1, ajedrez.Precio, 1 * ajedrez.Precio) { Modelo3DId = ajedrez.Id });
-                compra2.Lineas.Add(new LineaCompraModelo(2, torre.Precio, 2 * torre.Precio) { Modelo3DId = torre.Id });
+                // Compra 2, de Peter: 1 x 14,90 + 2 x 4,50 = 23,90 (sin descripción, es opcional)
+                CompraModelo3D compra2 = new CompraModelo3D("Peter", "Jackson", "peter@uclm.es", "Calle Mayor 12, Albacete", null, MetodoPago.PayPal, peter);
+                compra2.Lineas.Add(new LineaCompraModelo(1, ajedrez.Precio, 1 * ajedrez.Precio, ajedrez, compra2));
+                compra2.Lineas.Add(new LineaCompraModelo(2, torre.Precio, 2 * torre.Precio, torre, compra2));
                 compra2.PrecioTotal = compra2.Lineas.Sum(l => l.Subtotal);
                 dbcontext.CompraModelo3Ds.Add(compra2);
                 dbcontext.SaveChanges();
 
-                CompraModelo3D compra3 = new CompraModelo3D("Elena", "Navarro Martínez", "elena@uclm.es", "Calle Mayor 3, Albacete", "Regalo para un amigo", MetodoPago.Bizum);
-                compra3.ClienteId = elena.Id;
-                compra3.Lineas.Add(new LineaCompraModelo(3, dragon.Precio, 3 * dragon.Precio) { Modelo3DId = dragon.Id });
-                compra3.Lineas.Add(new LineaCompraModelo(1, ajedrez.Precio, 1 * ajedrez.Precio) { Modelo3DId = ajedrez.Id });
+                // Compra 3, de Elena: 3 x 9,99 + 1 x 14,90 = 44,87
+                CompraModelo3D compra3 = new CompraModelo3D("Elena", "Navarro Martínez", "elena@uclm.es", "Calle Mayor 3, Albacete", "Regalo para un amigo", MetodoPago.Bizum, elena);
+                compra3.Lineas.Add(new LineaCompraModelo(3, dragon.Precio, 3 * dragon.Precio, dragon, compra3));
+                compra3.Lineas.Add(new LineaCompraModelo(1, ajedrez.Precio, 1 * ajedrez.Precio, ajedrez, compra3));
                 compra3.PrecioTotal = compra3.Lineas.Sum(l => l.Subtotal);
                 dbcontext.CompraModelo3Ds.Add(compra3);
                 dbcontext.SaveChanges();
@@ -285,7 +284,8 @@ namespace AppForSEII.API.Data {
 
             dbcontext.SaveChanges();
         }
-        public static void SeedReservaImpresora(ApplicationDbContext dbcontext, ApplicationUser elena, ApplicationUser peter) {
+
+        public static void SeedReservaImpresora(ApplicationDbContext dbcontext, Cliente elena, Cliente peter) {
             if (dbcontext.ReservaImpresoras.FirstOrDefault(r => r.Id == 1) == null) {
 
                 var hp = dbcontext.Impresoras3Ds.FirstOrDefault(i => i.Nombre == "HP");
@@ -296,29 +296,26 @@ namespace AppForSEII.API.Data {
                     return;
                 }
 
-                
-                ReservaImpresora reserva1 = new ReservaImpresora(DateTime.Now, "Elena", "Navarro Martínez", "Calle Mayor 3, Albacete", 0m, MetodoPago.TarjetaCredito);
-                reserva1.ClienteId = elena.Id;
-                reserva1.Lineas.Add(new LineaReserva(TiempoReserva.UnaHora, 1 * hp.PrecioReserva) { ImpresoraId = hp.Id });
-                reserva1.Lineas.Add(new LineaReserva(TiempoReserva.DosHoras, 2 * lenovo.PrecioReserva) { ImpresoraId = lenovo.Id });
+                // Reserva 1, de Elena: HP 1 hora (5,00) + Lenovo 2 horas (15,00) = 20,00
+                ReservaImpresora reserva1 = new ReservaImpresora(DateTime.Now, "Elena", "Navarro Martínez", "Calle Mayor 3, Albacete", 0m, MetodoPago.TarjetaCredito, elena);
+                reserva1.Lineas.Add(new LineaReserva(TiempoReserva.UnaHora, 1 * hp.PrecioReserva, reserva1, hp));
+                reserva1.Lineas.Add(new LineaReserva(TiempoReserva.DosHoras, 2 * lenovo.PrecioReserva, reserva1, lenovo));
                 reserva1.PrecioTotal = reserva1.Lineas.Sum(l => l.PrecioSubtotal);
                 dbcontext.ReservaImpresoras.Add(reserva1);
                 dbcontext.SaveChanges();
 
-                
-                ReservaImpresora reserva2 = new ReservaImpresora(DateTime.Now, "Peter", "Jackson", "Calle Mayor 12, Albacete", 0m, MetodoPago.PayPal);
-                reserva2.ClienteId = peter.Id;
-                reserva2.Lineas.Add(new LineaReserva(TiempoReserva.TresHoras, 3 * prink.PrecioReserva) { ImpresoraId = prink.Id });
-                reserva2.Lineas.Add(new LineaReserva(TiempoReserva.CincoHoras, 5 * hp.PrecioReserva) { ImpresoraId = hp.Id });
+                // Reserva 2, de Peter: Prink 3 horas (27,00) + HP 5 horas (25,00) = 52,00
+                ReservaImpresora reserva2 = new ReservaImpresora(DateTime.Now, "Peter", "Jackson", "Calle Mayor 12, Albacete", 0m, MetodoPago.PayPal, peter);
+                reserva2.Lineas.Add(new LineaReserva(TiempoReserva.TresHoras, 3 * prink.PrecioReserva, reserva2, prink));
+                reserva2.Lineas.Add(new LineaReserva(TiempoReserva.CincoHoras, 5 * hp.PrecioReserva, reserva2, hp));
                 reserva2.PrecioTotal = reserva2.Lineas.Sum(l => l.PrecioSubtotal);
                 dbcontext.ReservaImpresoras.Add(reserva2);
                 dbcontext.SaveChanges();
 
-            
-                ReservaImpresora reserva3 = new ReservaImpresora(DateTime.Now, "Elena", "Navarro Martínez", "Calle Mayor 3, Albacete", 0m, MetodoPago.Bizum);
-                reserva3.ClienteId = elena.Id;
-                reserva3.Lineas.Add(new LineaReserva(TiempoReserva.UnDia, 24 * hp.PrecioReserva) { ImpresoraId = hp.Id });
-                reserva3.Lineas.Add(new LineaReserva(TiempoReserva.UnaHora, 1 * lenovo.PrecioReserva) { ImpresoraId = lenovo.Id });
+                // Reserva 3, de Elena: HP 1 día = 24 horas (120,00) + Lenovo 1 hora (7,50) = 127,50
+                ReservaImpresora reserva3 = new ReservaImpresora(DateTime.Now, "Elena", "Navarro Martínez", "Calle Mayor 3, Albacete", 0m, MetodoPago.Bizum, elena);
+                reserva3.Lineas.Add(new LineaReserva(TiempoReserva.UnDia, 24 * hp.PrecioReserva, reserva3, hp));
+                reserva3.Lineas.Add(new LineaReserva(TiempoReserva.UnaHora, 1 * lenovo.PrecioReserva, reserva3, lenovo));
                 reserva3.PrecioTotal = reserva3.Lineas.Sum(l => l.PrecioSubtotal);
                 dbcontext.ReservaImpresoras.Add(reserva3);
                 dbcontext.SaveChanges();

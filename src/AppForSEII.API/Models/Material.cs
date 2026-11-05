@@ -4,6 +4,7 @@ public class Material
 {
     public Material()
     {
+        Nombre = string.Empty;
     }
 
     public Material(string nombre, decimal precioPorGramo, decimal stockGramos)

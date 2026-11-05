@@ -4,6 +4,7 @@ public class Pieza3D
 {
     public Pieza3D()
     {
+        Nombre = string.Empty;
     }
 
     public Pieza3D(string nombre, decimal peso, CategoriaPieza categoria)

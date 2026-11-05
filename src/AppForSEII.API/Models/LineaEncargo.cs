@@ -4,9 +4,12 @@ public class LineaEncargo
 {
     public LineaEncargo()
     {
+        EncargoImpresion = null!;
+        Pieza = null!;
+        MaterialSeleccionado = null!;
     }
 
-    public LineaEncargo(int cantidad, decimal precioUnidad, decimal subtotal)
+    public LineaEncargo(int cantidad, decimal precioUnidad, decimal subtotal) : this()
     {
         Cantidad = cantidad;
         PrecioUnidad = precioUnidad;

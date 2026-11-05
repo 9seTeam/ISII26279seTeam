@@ -5,6 +5,9 @@ public class Impresora3D
 
     public Impresora3D()
     {
+        Nombre = string.Empty;
+        Modelo = string.Empty;
+        Descripcion = string.Empty;
     }
 
     public Impresora3D(string nombre, string modelo, TipoImpresora tipo, string descripcion,

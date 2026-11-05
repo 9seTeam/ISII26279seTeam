@@ -4,6 +4,10 @@ namespace AppForSEII.API.DTOs
     {
         public ModeloParaComprarDTO()
         {
+            Nombre = string.Empty;
+            Categoria = string.Empty;
+            Licencia = string.Empty;
+            Formato = string.Empty;
         }
 
         public ModeloParaComprarDTO(int id, string nombre, string categoria,

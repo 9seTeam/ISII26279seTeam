@@ -4,6 +4,8 @@ public class Accesorio
 {
     public Accesorio()
     {
+        Nombre = string.Empty;
+        Compatibilidad = string.Empty;
     }
 
     public Accesorio (string nombre, CategoriaAccesorio categoria, string compatibilidad,

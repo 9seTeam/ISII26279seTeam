@@ -58,7 +58,7 @@ public class ReservaImpresorasController : ControllerBase
     [ProducesResponseType(typeof(string), (int)HttpStatusCode.Conflict)]
     public async Task<ActionResult> CreateReservaImpresora(ReservaImpresorasCreateDTO reservaParaCrear)
     {
-        // las validaciones definidas en ReservaImpresoraParaCrearDTO se comprueban antes de ejecutar el método
+        // las validaciones definidas en el DTO de creación se comprueban antes de ejecutar el método
 
         if (reservaParaCrear.Items.Count == 0)
             ModelState.AddModelError("Items", "Error! You must include at least one impresora to be reserved");
@@ -66,7 +66,8 @@ public class ReservaImpresorasController : ControllerBase
         if (reservaParaCrear.Items.GroupBy(i => i.ImpresoraId).Any(g => g.Count() > 1))
             ModelState.AddModelError("Items", "Error! An impresora cannot appear more than once, change its reservation time instead");
 
-        var user = await _context.ApplicationUsers.FirstOrDefaultAsync(u => u.UserName == reservaParaCrear.UserNameCliente);
+        // el cliente se busca en Clientes porque el constructor de ReservaImpresora necesita un Cliente
+        var user = await _context.Clientes.FirstOrDefaultAsync(u => u.UserName == reservaParaCrear.UserNameCliente);
         if (user == null)
             ModelState.AddModelError("UserNameCliente", "Error! UserName is not registered");
 
@@ -79,8 +80,7 @@ public class ReservaImpresorasController : ControllerBase
 
         ReservaImpresora reserva = new ReservaImpresora(DateTime.Now, reservaParaCrear.NombreCliente,
             reservaParaCrear.ApellidosCliente, reservaParaCrear.DireccionFacturacion, 0m,
-            reservaParaCrear.MetodoPago);
-        reserva.ClienteId = user!.Id;
+            reservaParaCrear.MetodoPago, user!);
 
         foreach (var item in reservaParaCrear.Items)
         {
@@ -101,11 +101,8 @@ public class ReservaImpresorasController : ControllerBase
                 decimal subtotal = HorasDeReserva(item.TiempoReserva) * impresora.PrecioReserva;
 
                 // la reserva todavía no existe en la base de datos y no tiene un Id válido,
-                // así que la línea se relaciona con el objeto reserva a través de su lista
-                reserva.Lineas.Add(new LineaReserva(item.TiempoReserva, subtotal)
-                {
-                    Impresora = impresora
-                });
+                // así que la línea se relaciona con el objeto reserva
+                reserva.Lineas.Add(new LineaReserva(item.TiempoReserva, subtotal, reserva, impresora));
             }
         }
 

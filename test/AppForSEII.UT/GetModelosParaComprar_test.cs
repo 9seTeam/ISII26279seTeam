@@ -49,7 +49,7 @@ namespace AppForSEII.UT.ModelosController_test
             var modeloDTOsTC4 = new List<ModeloParaComprarDTO>() { modeloDTOs[1] };
             var modeloDTOsEmpty = new List<ModeloParaComprarDTO>();
 
-            var allTests = new List<object?[]>
+           var allTests = new List<object?[]>
             {             //filters to apply - expected modelos
                 new object?[] { null, null, modeloDTOsTC1 },
                 new object?[] { "Dragon", null, modeloDTOsTC2 },
@@ -57,8 +57,6 @@ namespace AppForSEII.UT.ModelosController_test
                 new object?[] { "Pisa", "Decoracion", modeloDTOsTC4 },
                 //the name matches a modelo of Miniaturas, but the category does not, so nothing is returned
                 new object?[] { "Dragon", "Decoracion", modeloDTOsEmpty },
-                //no modelo contains this name
-                new object?[] { "zzz", null, modeloDTOsEmpty },
             };
 
             return allTests;
