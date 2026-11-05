@@ -22,8 +22,8 @@ public class CompraAccesoriosController : ControllerBase
     {
         var compra = await _context.CompraAccesorioss
             .Where(c => c.Id == id)
-            .Include(c => c.Lineas)                
-                .ThenInclude(l => l.Accesorio)    
+            .Include(c => c.Lineas)
+                .ThenInclude(l => l.Accesorio)
             .Select(c => new CompraAccesoriosDetailDTO(c.Id, c.FechaCompra,
                 _context.ApplicationUsers.Where(u => u.Id == c.ClienteId)
                                          .Select(u => u.UserName).FirstOrDefault() ?? string.Empty,
@@ -51,15 +51,14 @@ public class CompraAccesoriosController : ControllerBase
     [ProducesResponseType(typeof(string), (int)HttpStatusCode.Conflict)]
     public async Task<ActionResult> CreateCompraAccesorios(CompraAccesoriosCreateDTO compraParaCrear)
     {
-       
-
         if (compraParaCrear.Items.Count == 0)
             ModelState.AddModelError("Items", "Error! You must include at least one accesorio to be bought");
 
         if (compraParaCrear.Items.GroupBy(i => i.AccesorioId).Any(g => g.Count() > 1))
             ModelState.AddModelError("Items", "Error! An accesorio cannot appear more than once, change its quantity instead");
 
-        var user = await _context.ApplicationUsers.FirstOrDefaultAsync(u => u.UserName == compraParaCrear.UserNameCliente);
+        // el cliente se busca en Clientes porque el constructor de CompraAccesorios necesita un Cliente
+        var user = await _context.Clientes.FirstOrDefaultAsync(u => u.UserName == compraParaCrear.UserNameCliente);
         if (user == null)
             ModelState.AddModelError("UserNameCliente", "Error! UserName is not registered");
 
@@ -72,8 +71,7 @@ public class CompraAccesoriosController : ControllerBase
 
         CompraAccesorios compra = new CompraAccesorios(compraParaCrear.NombreCliente,
             compraParaCrear.ApellidosCliente, compraParaCrear.DireccionEnvio,
-            compraParaCrear.NumeroTelefono, compraParaCrear.MetodoPago);
-        compra.ClienteId = user!.Id;
+            compraParaCrear.NumeroTelefono, compraParaCrear.MetodoPago, user!);
 
         foreach (var item in compraParaCrear.Items)
         {
@@ -95,11 +93,9 @@ public class CompraAccesoriosController : ControllerBase
             else
             {
                 // la compra todavía no existe en la base de datos y no tiene un Id válido,
-                // así que la línea se relaciona con el objeto compra a través de su lista
-                compra.Lineas.Add(new LineaCompraAccesorio(item.Cantidad, accesorio.Precio, item.Cantidad * accesorio.Precio)
-                {
-                    Accesorio = accesorio
-                });
+                // así que la línea se relaciona con el objeto compra
+                compra.Lineas.Add(new LineaCompraAccesorio(item.Cantidad, accesorio.Precio,
+                    item.Cantidad * accesorio.Precio, accesorio, compra));
                 accesorio.CantidadDisponible -= item.Cantidad;
             }
         }
