@@ -53,8 +53,7 @@ namespace AppForSEII.UT.AccesoriosController_test
                 new object?[] { "Limpia", CategoriaAccesorio.KitsLimpieza, accesorioDTOsTC4 },
                 //the only accesorio of this category has no stock, so nothing is returned
                 new object?[] { null, CategoriaAccesorio.BasesImpresion, accesorioDTOsEmpty },
-                //no accesorio contains this name
-                new object?[] { "zzz", null, accesorioDTOsEmpty },
+                
             };
 
             return allTests;

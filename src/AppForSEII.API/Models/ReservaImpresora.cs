@@ -7,11 +7,12 @@ public class ReservaImpresora
         NombreCliente = string.Empty;
         ApellidosCliente = string.Empty;
         DireccionFacturacion = string.Empty;
-        ClienteId = string.Empty;
+        ClienteId = "-1";
+        Cliente = new Cliente();
     }
 
     public ReservaImpresora(DateTime fechaReserva, string nombreCliente, string apellidosCliente, string direccionFacturacion,
-        decimal precioTotal,MetodoPago metodoPago)
+        decimal precioTotal,MetodoPago metodoPago,Cliente cliente) : this()
     {
         FechaReserva = fechaReserva;
         NombreCliente = nombreCliente;
@@ -19,6 +20,8 @@ public class ReservaImpresora
         DireccionFacturacion = direccionFacturacion;
         PrecioTotal = precioTotal;
         Metodo = metodoPago;
+        Cliente = cliente;
+        ClienteId = cliente.Id;
     }
 
     [Key]
@@ -36,6 +39,7 @@ public class ReservaImpresora
     public MetodoPago Metodo { get; set; }
 
     public string ClienteId { get; set; }
+    [ForeignKey("ClienteId")]
     public Cliente Cliente { get; set; }
 
     public List<LineaReserva> Lineas { get; set; } = new();

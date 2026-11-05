@@ -6,15 +6,18 @@ public class Modelo3D
     {
         Nombre = string.Empty;
         Categoria = string.Empty;
+        Licencia = new LicenciaModelo3D();
+        LicenciaModelo3DId = -1;
     }
 
-    public Modelo3D(string nombre, string categoria, FormatoModelo3D formato, decimal precio, LicenciaModelo3D licencia)
+    public Modelo3D(string nombre, string categoria, FormatoModelo3D formato, decimal precio, LicenciaModelo3D licencia) :this()
     {
         Nombre = nombre;
         Categoria = categoria;
         Formato = formato;
         Precio = precio;
         Licencia = licencia;
+        LicenciaModelo3DId = licencia.Id;
     }
 
     [Key]
@@ -30,6 +33,7 @@ public class Modelo3D
     public decimal Precio { get; set; }
 
     public int LicenciaModelo3DId { get; set; }
+    [ForeignKey("LicenciaModelo3DId")]
 
     public LicenciaModelo3D Licencia { get; set; }
 

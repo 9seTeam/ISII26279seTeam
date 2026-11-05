@@ -8,11 +8,12 @@ public class CompraAccesorios
         ApellidosCliente = string.Empty;
         DireccionEnvio = string.Empty;
         NumeroTelefono = string.Empty;
-        ClienteId = string.Empty;
+        ClienteId = "-1";
+        Cliente = new Cliente();
     }
 
     public CompraAccesorios(string nombreCliente, string apellidosCliente, string direccionEnvio,
-        string numeroTelefono, MetodoPago metodoPago)
+        string numeroTelefono, MetodoPago metodoPago, Cliente cliente) : this()
     {
         FechaCompra = DateTime.Now;
         NombreCliente = nombreCliente;
@@ -20,6 +21,8 @@ public class CompraAccesorios
         DireccionEnvio = direccionEnvio;
         NumeroTelefono = numeroTelefono;
         MetodoPago = metodoPago;
+        Cliente = cliente;
+        ClienteId = cliente.Id;
     }
     [Key]
     public int Id { get; set; }
@@ -37,7 +40,9 @@ public class CompraAccesorios
     [Required]
     public MetodoPago MetodoPago { get; set; }
 
+    
     public string ClienteId { get; set; }
+    [ForeignKey("ClienteId")]
     public Cliente Cliente { get; set; }
 
     public List<LineaCompraAccesorio> Lineas { get; set; } = new();

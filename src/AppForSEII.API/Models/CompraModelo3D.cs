@@ -9,11 +9,12 @@ public class CompraModelo3D
         CorreoElectronico = string.Empty;
         DireccionFacturacion = string.Empty;
         Descripcion = string.Empty;
-        ClienteId = string.Empty;
+        ClienteId = "-1";
+        Cliente = new Cliente();
     }
 
     public CompraModelo3D(string nombreCliente, string apellidosCliente, string correoElectronico,
-        string direccionFacturacion, string? descripcion, MetodoPago metodoPago)
+        string direccionFacturacion, string? descripcion, MetodoPago metodoPago, Cliente cliente) : this()
     {
         FechaCompra = DateTime.Now;
         NombreCliente = nombreCliente;
@@ -22,6 +23,8 @@ public class CompraModelo3D
         DireccionFacturacion = direccionFacturacion;
         Descripcion = descripcion;
         MetodoPago = metodoPago;
+        Cliente = cliente;
+        ClienteId = cliente.Id;
     }
 
     [Key]
@@ -49,6 +52,7 @@ public class CompraModelo3D
     public MetodoPago MetodoPago { get; set; }
 
     public string ClienteId { get; set; }
+    [ForeignKey("ClienteId")]
     public Cliente Cliente { get; set; }
 
      public List<LineaCompraModelo> Lineas { get; set; } = new();
