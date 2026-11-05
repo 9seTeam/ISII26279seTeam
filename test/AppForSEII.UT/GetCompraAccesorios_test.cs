@@ -17,20 +17,15 @@ namespace AppForSEII.UT.CompraAccesoriosController_test
                 new Accesorio("LimpiaFull", CategoriaAccesorio.KitsLimpieza, "Universal", 15, 18.00m),
             };
 
-            ApplicationUser user = new ApplicationUser("1", "Elena", "Navarro Martínez", "elena@uclm.es");
+            Cliente cliente = new Cliente("1", "Elena", "Navarro Martínez", "elena@uclm.es", "Calle Mayor 3, Albacete");
 
             var compra = new CompraAccesorios("Elena", "Navarro Martínez", "Calle Mayor 3, Albacete",
-                "600123456", MetodoPago.TarjetaCredito);
-            compra.ClienteId = user.Id;
-            compra.Lineas.Add(new LineaCompraAccesorio(2, accesorios[0].Precio, 2 * accesorios[0].Precio) {
-                Accesorio = accesorios[0]
-            });
-            compra.Lineas.Add(new LineaCompraAccesorio(1, accesorios[1].Precio, 1 * accesorios[1].Precio) {
-                Accesorio = accesorios[1]
-            });
+                "600123456", MetodoPago.TarjetaCredito, cliente);
+            compra.Lineas.Add(new LineaCompraAccesorio(2, accesorios[0].Precio, 2 * accesorios[0].Precio, accesorios[0], compra));
+            compra.Lineas.Add(new LineaCompraAccesorio(1, accesorios[1].Precio, 1 * accesorios[1].Precio, accesorios[1], compra));
             compra.PrecioTotal = compra.Lineas.Sum(l => l.Subtotal);
 
-            _context.ApplicationUsers.Add(user);
+            _context.Clientes.Add(cliente);
             _context.AddRange(accesorios);
             _context.Add(compra);
             _context.SaveChanges();

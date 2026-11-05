@@ -29,9 +29,9 @@ namespace AppForSEII.UT.CompraAccesoriosController_test
                 new Accesorio(_accesorio3Nombre, CategoriaAccesorio.BasesImpresion, "Ender3", 0, 12.00m),
             };
 
-            ApplicationUser user = new ApplicationUser("1", "Elena", "Navarro Martínez", _userName);
+            Cliente cliente = new Cliente("1", "Elena", "Navarro Martínez", _userName, _direccion);
 
-            _context.ApplicationUsers.Add(user);
+            _context.Clientes.Add(cliente);
             _context.AddRange(accesorios);
             _context.SaveChanges();
         }

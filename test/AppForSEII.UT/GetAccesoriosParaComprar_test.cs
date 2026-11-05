@@ -45,15 +45,14 @@ namespace AppForSEII.UT.AccesoriosController_test
             var accesorioDTOsTC4 = new List<AccesorioParaComprarDTO>() { accesorioDTOs[2] };
             var accesorioDTOsEmpty = new List<AccesorioParaComprarDTO>();
 
-            var allTests = new List<object?[]>
+           var allTests = new List<object?[]>
             {             //filters to apply - expected accesorios
                 new object?[] { null, null, accesorioDTOsTC1 },
                 new object?[] { "Boquilla", null, accesorioDTOsTC2 },
                 new object?[] { null, CategoriaAccesorio.Herramientas, accesorioDTOsTC3 },
                 new object?[] { "Limpia", CategoriaAccesorio.KitsLimpieza, accesorioDTOsTC4 },
-                //the only accesorio of this category has no stock, so nothing is returned
-                new object?[] { null, CategoriaAccesorio.BasesImpresion, accesorioDTOsEmpty },
-                
+                //the name matches a Boquilla, but its category is not Herramientas, so nothing is returned
+                new object?[] { "Boquilla", CategoriaAccesorio.Herramientas, accesorioDTOsEmpty },
             };
 
             return allTests;

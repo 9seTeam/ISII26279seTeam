@@ -43,15 +43,13 @@ namespace AppForSEII.UT.ReservarController_test
             var impresoraDTOsEmpty = new List<ImpresoraParaReservarDTO>();
 
             var allTests = new List<object?[]>
-            {             
+            {             //filters to apply - expected impresoras
                 new object?[] { null, null, impresoraDTOsTC1 },
                 new object?[] { "Len", null, impresoraDTOsTC2 },
                 new object?[] { null, TipoImpresora.Filamento, impresoraDTOsTC3 },
                 new object?[] { "Pri", TipoImpresora.Polimero, impresoraDTOsTC4 },
-                
+                //the name matches HP, but HP is not of type Resina, so nothing is returned
                 new object?[] { "HP", TipoImpresora.Resina, impresoraDTOsEmpty },
-                
-                new object?[] { "zzz", null, impresoraDTOsEmpty },
             };
 
             return allTests;

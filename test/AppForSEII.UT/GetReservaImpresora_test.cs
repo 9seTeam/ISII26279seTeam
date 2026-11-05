@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace AppForSEII.UT.ReservaImpresoraController_test
+namespace AppForSEII.UT.ReservaImpresorasController_test
 {
     public class GetReservaImpresora_test : AppForSEII4SqliteUT
     {
@@ -17,21 +17,16 @@ namespace AppForSEII.UT.ReservaImpresoraController_test
                 new Impresora3D("Lenovo", "Lenovo X", TipoImpresora.Resina, "Impresora de resina", 0.30m, 7.50m),
             };
 
-            ApplicationUser user = new ApplicationUser("1", "Elena", "Navarro Martínez", "elena@uclm.es");
+            Cliente cliente = new Cliente("1", "Elena", "Navarro Martínez", "elena@uclm.es", "Calle Mayor 3, Albacete");
 
             var reserva = new ReservaImpresora(DateTime.Now, "Elena", "Navarro Martínez",
-                "Calle Mayor 3, Albacete", 0m, MetodoPago.TarjetaCredito);
-            reserva.ClienteId = user.Id;
+                "Calle Mayor 3, Albacete", 0m, MetodoPago.TarjetaCredito, cliente);
             // el subtotal de cada línea es precio de reserva x horas
-            reserva.Lineas.Add(new LineaReserva(TiempoReserva.UnaHora, 1 * impresoras[0].PrecioReserva) {
-                Impresora = impresoras[0]
-            });
-            reserva.Lineas.Add(new LineaReserva(TiempoReserva.DosHoras, 2 * impresoras[1].PrecioReserva) {
-                Impresora = impresoras[1]
-            });
+            reserva.Lineas.Add(new LineaReserva(TiempoReserva.UnaHora, 1 * impresoras[0].PrecioReserva, reserva, impresoras[0]));
+            reserva.Lineas.Add(new LineaReserva(TiempoReserva.DosHoras, 2 * impresoras[1].PrecioReserva, reserva, impresoras[1]));
             reserva.PrecioTotal = reserva.Lineas.Sum(l => l.PrecioSubtotal);
 
-            _context.ApplicationUsers.Add(user);
+            _context.Clientes.Add(cliente);
             _context.AddRange(impresoras);
             _context.Add(reserva);
             _context.SaveChanges();

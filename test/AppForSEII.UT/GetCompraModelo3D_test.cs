@@ -19,20 +19,15 @@ namespace AppForSEII.UT.CompraModelo3DController_test
                 new Modelo3D("Torre de Pisa figura", "Decoracion", FormatoModelo3D.OBJ, 4.50m, licencia),
             };
 
-            ApplicationUser user = new ApplicationUser("1", "Elena", "Navarro Martínez", "elena@uclm.es");
+            Cliente cliente = new Cliente("1", "Elena", "Navarro Martínez", "elena@uclm.es", "Calle Mayor 3, Albacete");
 
             var compra = new CompraModelo3D("Elena", "Navarro Martínez", "elena@uclm.es",
-                "Calle Mayor 3, Albacete", "Modelos para imprimir en casa", MetodoPago.TarjetaCredito);
-            compra.ClienteId = user.Id;
-            compra.Lineas.Add(new LineaCompraModelo(2, modelos[0].Precio, 2 * modelos[0].Precio) {
-                Modelo3D = modelos[0]
-            });
-            compra.Lineas.Add(new LineaCompraModelo(1, modelos[1].Precio, 1 * modelos[1].Precio) {
-                Modelo3D = modelos[1]
-            });
+                "Calle Mayor 3, Albacete", "Modelos para imprimir en casa", MetodoPago.TarjetaCredito, cliente);
+            compra.Lineas.Add(new LineaCompraModelo(2, modelos[0].Precio, 2 * modelos[0].Precio, modelos[0], compra));
+            compra.Lineas.Add(new LineaCompraModelo(1, modelos[1].Precio, 1 * modelos[1].Precio, modelos[1], compra));
             compra.PrecioTotal = compra.Lineas.Sum(l => l.Subtotal);
 
-            _context.ApplicationUsers.Add(user);
+            _context.Clientes.Add(cliente);
             //the licencia is saved too because it is related to the modelos
             _context.AddRange(modelos);
             _context.Add(compra);
