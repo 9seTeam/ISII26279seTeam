@@ -66,6 +66,9 @@ public class ReservaImpresorasController : ControllerBase
         if (reservaParaCrear.Items.GroupBy(i => i.ImpresoraId).Any(g => g.Count() > 1))
             ModelState.AddModelError("Items", "Error! An impresora cannot appear more than once, change its reservation time instead");
 
+        if (reservaParaCrear.NombreCliente.Length < 3)
+            ModelState.AddModelError("NombreCliente", "¡Error! El nombre debe tener al menos 3 caracteres");
+
         // el cliente se busca en Clientes porque el constructor de ReservaImpresora necesita un Cliente
         var user = await _context.Clientes.FirstOrDefaultAsync(u => u.UserName == reservaParaCrear.UserNameCliente);
         if (user == null)
