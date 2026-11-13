@@ -57,6 +57,9 @@ public class CompraAccesoriosController : ControllerBase
         if (compraParaCrear.Items.GroupBy(i => i.AccesorioId).Any(g => g.Count() > 1))
             ModelState.AddModelError("Items", "Error! An accesorio cannot appear more than once, change its quantity instead");
 
+        if (compraParaCrear.DireccionEnvio.Contains("Apartado"))
+            ModelState.AddModelError("DireccionEnvio", "¡Error! No se realizan envíos a apartados de correos");
+
         // el cliente se busca en Clientes porque el constructor de CompraAccesorios necesita un Cliente
         var user = await _context.Clientes.FirstOrDefaultAsync(u => u.UserName == compraParaCrear.UserNameCliente);
         if (user == null)

@@ -66,6 +66,10 @@ namespace AppForSEII.UT.CompraAccesoriosController_test
                 _direccion, _telefono, MetodoPago.TarjetaCredito, new List<CompraAccesoriosItemDTO>() {
                     new CompraAccesoriosItemDTO(3, _accesorio3Nombre, CategoriaAccesorio.BasesImpresion, "Ender3", 1, 12.00m) });
 
+            var direccionContieneApartado = new CompraAccesoriosCreateDTO(_userName, _nombre, _apellidos,
+                "Apartado de Correos 123", _telefono, MetodoPago.TarjetaCredito, new List<CompraAccesoriosItemDTO>() {
+                    new CompraAccesoriosItemDTO(3, _accesorio3Nombre, CategoriaAccesorio.BasesImpresion, "Ender3", 1, 12.00m) });
+
             var allTests = new List<object[]>
             {             //input for CreateCompraAccesorios - Error expected
                 new object[] { compraSinItems, "Error! You must include at least one accesorio to be bought" },
@@ -75,6 +79,7 @@ namespace AppForSEII.UT.CompraAccesoriosController_test
                 new object[] { compraCantidadCero, "Error! The quantity of 'Boquilla pfa' must be at least 1" },
                 new object[] { compraMasQueElStock, "Error! Only 20 units of 'Boquilla pfa' are available" },
                 new object[] { compraAccesorioSinStock, "Error! Only 0 units of 'Base PEI' are available" },
+                new object[] { direccionContieneApartado, "¡Error! No se realizan envíos a apartados de correos"},
             };
 
             return allTests;
