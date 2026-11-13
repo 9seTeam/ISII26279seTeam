@@ -66,6 +66,10 @@ namespace AppForSEII.UT.CompraModelo3DController_test
                 _descripcion, MetodoPago.TarjetaCredito, new List<CompraModelo3DItemDTO>() {
                     new CompraModelo3DItemDTO(3, _modelo3Nombre, "Miniaturas", FormatoModelo3D.TresMF, 14.90m, 1) });
 
+            var compraNombreClienteInvalido = new CompraModelo3DCreateDTO("Cliente", _apellidos, _correo, _direccion,
+                _descripcion, MetodoPago.TarjetaCredito, new List<CompraModelo3DItemDTO>() {
+                    new CompraModelo3DItemDTO(3, _modelo3Nombre, "Miniaturas", FormatoModelo3D.TresMF, 14.90m, 1) });
+
             var allTests = new List<object[]>
             {             //input for CreateCompraModelo3D - Error expected
                 new object[] { compraSinItems, "Error! You must include at least one modelo 3D to be bought" },
@@ -74,6 +78,7 @@ namespace AppForSEII.UT.CompraModelo3DController_test
                 new object[] { compraModeloNoExiste, "Error! Modelo 3D with id 99 does not exist" },
                 new object[] { compraLicenciasCero, "Error! The number of licenses of 'Dragon articulado' must be at least 1" },
                 new object[] { compraLicenciaCaducada, "Error! The license of 'Modelo antiguo' has expired" },
+                new object[] { compraNombreClienteInvalido, "¡Error! Cliente no es un nombre válido" },
             };
 
             return allTests;

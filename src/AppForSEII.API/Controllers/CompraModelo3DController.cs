@@ -57,6 +57,9 @@ public class CompraModelo3DController : ControllerBase
         if (compraCreate.Items.GroupBy(i => i.ModeloId).Any(g => g.Count() > 1))
             ModelState.AddModelError("Items", "Error! A modelo 3D cannot appear more than once, change its number of licenses instead");
 
+        if (compraCreate.NombreCliente != null && compraCreate.NombreCliente.Equals("Cliente"))
+            ModelState.AddModelError("NombreCliente", "¡Error! " + compraCreate.NombreCliente + " no es un nombre válido");
+
         // el cliente se busca en Clientes porque el constructor de CompraModelo3D necesita un Cliente
         var user = await _context.Clientes.FirstOrDefaultAsync(u => u.UserName == compraCreate.CorreoElectronico);
         if (user == null)
