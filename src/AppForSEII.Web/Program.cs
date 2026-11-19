@@ -1,3 +1,4 @@
+using AppForSEII.Web;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -77,6 +78,10 @@ string? URI2API = builder.Configuration.GetValue(typeof(string), "AppForSEIIAPIC
 
 //the environment variable URI2API is defined in appsettings.json
 builder.Services.AddScoped<AppForSEIIAPIClient>(sp =>new AppForSEIIAPIClient(URI2API, new HttpClient()));
+
+//adding an In-memory state container service
+//https://learn.microsoft.com/en-us/aspnet/core/blazor/state-management/?view=aspnetcore-8.0#in-memory-state-container-service
+builder.Services.AddScoped<CompraAccesoriosStateContainer>();
 
 var app = builder.Build();
 
