@@ -137,13 +137,15 @@ namespace AppForSEII.UT.CompraAccesoriosController_test
             //Assert
             //we check that the response type is Created and obtain the compra
             var createdResult = Assert.IsType<CreatedAtActionResult>(result);
-            
+            Assert.Equal("GetCompraAccesorios", createdResult.ActionName);
             var actualCompraDetailDTO = Assert.IsType<CompraAccesoriosDetailDTO>(createdResult.Value);
 
             //we check that the expected and actual are the same
             Assert.Equal(expectedCompraDetailDTO, actualCompraDetailDTO);
 
-            
+            //we check that the stock has been reduced in the database
+            Assert.Equal(18, _context.Accesorios.Single(a => a.Nombre == _accesorio1Nombre).CantidadDisponible);
+            Assert.Equal(14, _context.Accesorios.Single(a => a.Nombre == _accesorio2Nombre).CantidadDisponible);
         }
     }
 }
