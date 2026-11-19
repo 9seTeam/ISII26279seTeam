@@ -18,7 +18,7 @@ public class AccesoriosController : ControllerBase
     [HttpGet]
     [Route("[action]")]
     [ProducesResponseType(typeof(IList<AccesorioParaComprarDTO>), (int)HttpStatusCode.OK)]
-    [ProducesResponseType(typeof(ValidationProblemDetails), (int)HttpStatusCode.BadRequest)]
+    
     public async Task<ActionResult> GetAccesoriosParaComprar(string? nombre, CategoriaAccesorio? categoria)
     {
         IList<AccesorioParaComprarDTO> accesorios = await _context.Accesorios
