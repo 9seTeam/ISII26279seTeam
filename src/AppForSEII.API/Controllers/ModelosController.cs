@@ -18,7 +18,7 @@ public class ModelosController : ControllerBase
     [HttpGet]
     [Route("[action]")]
     [ProducesResponseType(typeof(IList<ModeloParaComprarDTO>), (int)HttpStatusCode.OK)]
-
+    [ProducesResponseType(typeof(ValidationProblemDetails), (int)HttpStatusCode.BadRequest)]
     public async Task<ActionResult> GetModelosParaComprar(string? nombre, string? categoria)
     {
         IList<ModeloParaComprarDTO> modelos = await _context.Modelos3Ds
