@@ -1,6 +1,6 @@
 using AppForSEII.Web.API;
 
-namespace AppForSEII2526.Web {
+namespace AppForSEII.Web {
     public class ReservaImpresoraStateContainer {
 
         //we create an instance of Reserva when an instance of ReservaImpresoraStateContainer is created
