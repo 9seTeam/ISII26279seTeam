@@ -1,0 +1,116 @@
+@page "/reservaimpresoras/detailreservaimpresora"
+
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@inject IAppForSEIIAPIClient apiservice
+
+<h3>Detalle de la reserva de impresoras</h3>
+
+@attribute [Authorize]
+
+@if (reserva == null)
+{
+    <p id="ErrorMessage">@error</p>
+}
+else
+{
+    <table class="table table-borderless table-sm">
+        <tr>
+            <th>Nombre y apellidos</th>
+            <td id="NombreApellidos">@reserva.NombreCliente @reserva.ApellidosCliente</td>
+        </tr>
+        <tr>
+            <th>Dirección de facturación</th>
+            <td id="DireccionFacturacion">@reserva.DireccionFacturacion</td>
+        </tr>
+        <tr>
+            <th>Método de pago</th>
+            <td id="MetodoPago">@reserva.MetodoPago</td>
+        </tr>
+        <tr>
+            <th>Fecha de reserva</th>
+            <td id="FechaReserva">@reserva.FechaReserva.ToString("dd/MM/yyyy HH:mm:ss")</td>
+        </tr>
+    </table>
+
+    <h4>Impresoras reservadas</h4>
+
+    <table class="table" id="ImpresorasReservadas">
+        <thead>
+            <tr>
+                <th scope="col">Nombre</th>
+                <th scope="col">Modelo</th>
+                <th scope="col">Tipo</th>
+                <th scope="col">Descripción</th>
+                <th scope="col">Tiempo de reserva</th>
+                <th scope="col">Precio kWh</th>
+                <th scope="col">Precio de reserva</th>
+                <th scope="col">Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (ReservaImpresoraItemDTO item in reserva.Items)
+            {
+                <tr id="ReservaItem_@item.Nombre">
+                    <td>@item.Nombre</td>
+                    <td>@item.Modelo</td>
+                    <td>@item.Tipo</td>
+                    <td>@item.Descripcion</td>
+                    <td>@item.TiempoReserva</td>
+                    <td>@item.PrecioKilovatioHora.ToString("N2") €</td>
+                    <td>@item.PrecioReserva.ToString("N2") €</td>
+                    <td>@item.PrecioSubtotal.ToString("N2") €</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            @*colspan is used to state that SEVEN columns are collapsed*@
+            <tr>
+                <th scope="row" colspan="7" class="text-end">Precio total</th>
+                <td id="TotalPrice">@reserva.PrecioTotal.ToString("N2") €</td>
+            </tr>
+        </tfoot>
+    </table>
+}
+
+@code {
+    [Parameter]
+    [SupplyParameterFromQuery]
+    public int ReservaID { get; set; }
+    private ReservaImpresoraDetailDTO? reserva;
+    private string error = "";
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? authenticationState { get; set; }
+
+    protected override async Task OnInitializedAsync() {
+
+        //we check the user is logged in
+        string userName = "";
+        if (authenticationState is not null) {
+            var authState = await authenticationState;
+            var user = authState?.User;
+
+            //we retrieve the name of the user logged in
+            if (user is not null) {
+                if (user.Identity is not null && user.Identity.IsAuthenticated) {
+                    userName = user.Identity.Name ?? "";
+                }
+            }
+        }
+
+        try {
+            reserva = await apiservice.GetReservaImpresoraAsync(ReservaID);
+        }
+        catch (Exception ex) when (ex is ApiException or HttpRequestException) {
+            reserva = null;
+        }
+
+        if ((reserva == null) || (reserva.UserNameCliente != userName)) {
+            //the reserva is discarded so that nobody sees the reservation of another user
+            reserva = null;
+            error = $"¡Error! No tienes permiso para ver esta reserva o no existe ninguna reserva con id={ReservaID}";
+        }
+    }
+}
