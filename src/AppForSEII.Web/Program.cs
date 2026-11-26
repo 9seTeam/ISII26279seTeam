@@ -1,3 +1,4 @@
+using AppForSEII.Web;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -82,6 +83,10 @@ builder.Services.AddScoped<IAppForSEIIAPIClient>(sp => sp.GetRequiredService<App
 
 builder.Services.AddScoped<ReservaImpresoraStateContainer>();
 
+//adding an In-memory state container service
+//https://learn.microsoft.com/en-us/aspnet/core/blazor/state-management/?view=aspnetcore-8.0#in-memory-state-container-service
+builder.Services.AddScoped<CompraAccesoriosStateContainer>();
+builder.Services.AddScoped<CompraModelo3DStateContainer>();
 
 var app = builder.Build();
 
