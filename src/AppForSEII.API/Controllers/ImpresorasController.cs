@@ -31,7 +31,7 @@ public class ReservarController : ControllerBase
 
         if (!impresoras.Any())
         
-            return BadRequest("No hay impresoras disponibles para reservar.");
+            _logger.LogWarning("No hay impresoras disponibles para reservar.");
             
 
         return Ok(impresoras);
