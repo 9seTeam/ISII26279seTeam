@@ -1,0 +1,116 @@
+@page "/compraaccesorios/detailcompraaccesorios"
+
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@inject IAppForSEIIAPIClient apiservice
+
+<h3>Detalle de la compra de accesorios</h3>
+
+@attribute [Authorize]
+
+@if (compra == null)
+{
+    <p id="ErrorMessage">@error</p>
+}
+else
+{
+    <table class="table table-borderless table-sm">
+        <tr>
+            <th>Nombre y apellidos</th>
+            <td id="NombreApellidos">@compra.NombreCliente @compra.ApellidosCliente</td>
+        </tr>
+        <tr>
+            <th>Dirección de envío</th>
+            <td id="DireccionEnvio">@compra.DireccionEnvio</td>
+        </tr>
+        <tr>
+            <th>Teléfono</th>
+            <td id="NumeroTelefono">@compra.NumeroTelefono</td>
+        </tr>
+        <tr>
+            <th>Método de pago</th>
+            <td id="MetodoPago">@compra.MetodoPago</td>
+        </tr>
+        <tr>
+            <th>Fecha de compra</th>
+            <td id="FechaCompra">@compra.FechaCompra.ToString("dd/MM/yyyy HH:mm:ss")</td>
+        </tr>
+    </table>
+
+    <h4>Accesorios comprados</h4>
+
+    <table class="table" id="AccesoriosComprados">
+        <thead>
+            <tr>
+                <th scope="col">Nombre</th>
+                <th scope="col">Categoría</th>
+                <th scope="col">Compatibilidad</th>
+                <th scope="col">Cantidad</th>
+                <th scope="col">Precio por unidad</th>
+                <th scope="col">Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (CompraAccesoriosItemDTO item in compra.Items)
+            {
+                <tr id="CompraItem_@item.Nombre">
+                    <td>@item.Nombre</td>
+                    <td>@item.Categoria</td>
+                    <td>@item.Compatibilidad</td>
+                    <td>@item.Cantidad</td>
+                    <td>@item.PrecioUnidad.ToString("N2") €</td>
+                    <td>@item.Subtotal.ToString("N2") €</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            @*colspan is used to state that FIVE columns are collapsed*@
+            <tr>
+                <th scope="row" colspan="5" class="text-end">Precio total</th>
+                <td id="TotalPrice">@compra.PrecioTotal.ToString("N2") €</td>
+            </tr>
+        </tfoot>
+    </table>
+}
+
+@code {
+    [Parameter]
+    [SupplyParameterFromQuery]
+    public int CompraID { get; set; }
+    private CompraAccesoriosDetailDTO? compra;
+    private string error = "";
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? authenticationState { get; set; }
+
+    protected override async Task OnInitializedAsync() {
+
+        //we check the user is logged in
+        string userName = "";
+        if (authenticationState is not null) {
+            var authState = await authenticationState;
+            var user = authState?.User;
+
+            //we retrieve the name of the user logged in
+            if (user is not null) {
+                if (user.Identity is not null && user.Identity.IsAuthenticated) {
+                    userName = user.Identity.Name ?? "";
+                }
+            }
+        }
+
+        try {
+            compra = await apiservice.GetCompraAccesoriosAsync(CompraID);
+        }
+        catch (Exception ex) when (ex is ApiException or HttpRequestException) {
+            compra = null;
+        }
+
+        if ((compra == null) || (compra.UserNameCliente != userName)) {
+            //the compra is discarded so that nobody sees the purchase of another user
+            compra = null;
+            error = $"¡Error! No tienes permiso para ver esta compra o no existe ninguna compra con id={CompraID}";
+        }
+    }
+}
