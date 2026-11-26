@@ -10,7 +10,6 @@ using AppForSEII.Web.API;
 using AppForSEII.Web;
 
 
-
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -81,6 +80,8 @@ string? URI2API = builder.Configuration.GetValue(typeof(string), "AppForSEIIAPIC
 builder.Services.AddScoped<AppForSEIIAPIClient>(sp => new AppForSEIIAPIClient(URI2API, new HttpClient()));
 //the interface resolves to the same instance, so pages can inject either the class or the interface
 builder.Services.AddScoped<IAppForSEIIAPIClient>(sp => sp.GetRequiredService<AppForSEIIAPIClient>());
+
+builder.Services.AddScoped<ReservaImpresoraStateContainer>();
 
 //adding an In-memory state container service
 //https://learn.microsoft.com/en-us/aspnet/core/blazor/state-management/?view=aspnetcore-8.0#in-memory-state-container-service
