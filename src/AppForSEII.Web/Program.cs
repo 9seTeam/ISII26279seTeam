@@ -7,6 +7,7 @@ using AppForSEII.Web.Components;
 using AppForSEII.Web.Components.Account;
 using AppForSEII.Web.Data;
 using AppForSEII.Web.API;
+using AppForSEII.Web;
 
 
 
@@ -84,6 +85,7 @@ builder.Services.AddScoped<IAppForSEIIAPIClient>(sp => sp.GetRequiredService<App
 //adding an In-memory state container service
 //https://learn.microsoft.com/en-us/aspnet/core/blazor/state-management/?view=aspnetcore-8.0#in-memory-state-container-service
 builder.Services.AddScoped<CompraAccesoriosStateContainer>();
+builder.Services.AddScoped<CompraModelo3DStateContainer>();
 
 var app = builder.Build();
 
