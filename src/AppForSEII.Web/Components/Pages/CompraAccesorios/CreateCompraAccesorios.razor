@@ -1,0 +1,184 @@
+@page "/compraaccesorios/createcompraaccesorios"
+@inject NavigationManager navigation
+@using AppForSEII.Web.Components
+@using AppForSEII.Web.Components.Shared
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@inject IAppForSEIIAPIClient apiservice
+@inject ILogger<CreateCompraAccesorios> logger
+@inject CompraAccesoriosStateContainer compraState
+
+@attribute [Authorize]
+
+<h3>Finalizar compra de accesorios</h3>
+
+@* compra is the object that will be edited thanks to the form *@
+<EditForm Model="compra" OnValidSubmit="OpenDialog">
+    <div class="row">
+        <DataAnnotationsValidator />
+        <ValidationSummary class="row alert alert-danger" />
+    </div>
+    <div class="row alert alert-danger" role="alert" hidden="@hideErrors">
+        <p id="ErrorsShown">Errors: @messageError</p>
+    </div>
+    <div class="row g-3">
+        <div class="col-md">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="compra.NombreCliente" class="form-control" id="NombreCliente" />
+                <label for="NombreCliente">Nombre</label>
+            </div>
+        </div>
+        <div class="col-md">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="compra.ApellidosCliente" class="form-control" id="ApellidosCliente" />
+                <label for="ApellidosCliente">Apellidos</label>
+            </div>
+        </div>
+        <div class="col-md">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="compra.DireccionEnvio" class="form-control" id="DireccionEnvio" />
+                <label for="DireccionEnvio">Dirección de envío</label>
+            </div>
+        </div>
+        <div class="col-md">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="compra.NumeroTelefono" class="form-control" id="NumeroTelefono" />
+                <label for="NumeroTelefono">Teléfono</label>
+            </div>
+        </div>
+    </div>
+    <div class="row g-2">
+        <div class="col-md">
+            <div class="form-floating">
+                @*a dropdown for selecting the payment method*@
+                <InputSelect class="form-select" @bind-Value="compra.MetodoPago" id="MetodoPago">
+                    @foreach (var metodo in Enum.GetValues<MetodoPago>()) {
+                        <option value="@metodo">@metodosPago[(int)metodo]</option>
+                    }
+                </InputSelect>
+                <label for="MetodoPago">Método de pago</label>
+            </div>
+        </div>
+        <div class="col-md">
+            <div class="form-floating">
+                @*this button will be used to ask the user if he wants to proceed to buy the accesorios*@
+                <button class="btn btn-primary" type="submit" id="Submit" disabled="@(compra.Items.Count == 0)">
+                    Confirmar y pagar
+                </button>
+            </div>
+        </div>
+    </div>
+    <h4>Detalle de la compra</h4>
+    <p>
+        <b>Precio total:</b> @compraState.TotalPrice.ToString("N2") €
+        <button class="btn btn-outline-primary" type="button" @onclick="ModifyCompraItems" id="ModifyAccesorios">
+            Modificar accesorios
+        </button>
+    </p>
+
+    <div class="mh-100 table-responsive">
+        <table class="table table-condensed table-hover" id="TableOfCompraItems">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Categoría</th>
+                    <th>Compatibilidad</th>
+                    <th>Cantidad</th>
+                    <th>Precio por unidad</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in compra.Items) {
+                    <tr id="AccesorioData_@item.Nombre">
+                        <td>@item.Nombre</td>
+                        <td>@item.Categoria</td>
+                        <td>@item.Compatibilidad</td>
+                        <td><InputNumber @bind-Value="item.Cantidad" min="1" class="form-control" id="@($"cantidad_{item.AccesorioId}")" /></td>
+                        <td>@item.PrecioUnidad.ToString("N2") €</td>
+                        <td>@((item.Cantidad * item.PrecioUnidad).ToString("N2")) €</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</EditForm>
+
+@*a modal popup dialog for checking if user wants to proceed to buy*@
+@if (DialogIsOpen)
+{
+    <Dialog Caption="Comprar accesorios"
+            Message="¿Quieres comprar los accesorios seleccionados?"
+            OnClose="@OnDialogClose"
+            Type=Dialog.Category.SaveNot>
+    </Dialog>
+}
+
+@code {
+    private static readonly string[] metodosPago = { "Tarjeta de crédito", "PayPal", "Bizum" };
+
+    private string messageError = "";
+    private bool hideErrors { get { return messageError.Length == 0; } }
+    private bool DialogIsOpen;
+    private CompraAccesoriosCreateDTO compra => compraState.Compra;
+
+    private void ModifyCompraItems() {
+        navigation.NavigateTo("/compraaccesorios/listaccesoriosparacomprar");
+    }
+
+    private void OpenDialog()
+    {
+        DialogIsOpen = true;
+    }
+
+    private async Task OnDialogClose(bool isOk) {
+
+        DialogIsOpen = false;
+        if (isOk) {
+            // Process the data introduced by the user if they are valid
+            if (compra.Items.Count > 0) {
+                try {
+                    var creada = await apiservice.CreateCompraAccesoriosAsync(compra);
+                    compraState.CompraProcessed();
+                    navigation.NavigateTo($"/compraaccesorios/detailcompraaccesorios?CompraID={creada.Id}");
+                }
+                catch (ApiException<ValidationProblemDetails> apiexceptionvalidation) {
+
+                    if (apiexceptionvalidation.Result.Errors.Values != null) {
+                        messageError = "";
+                        foreach (var errors in apiexceptionvalidation.Result.Errors.Values)
+                            //https://learn.microsoft.com/en-us/dotnet/api/system.string.join?view=net-7.0
+                            messageError = string.Join("(*) ", messageError, string.Join(" (*) ", errors));
+                    }
+                }
+                catch (Exception ex) when (ex is ApiException or HttpRequestException) {
+                    //we need to inform user that there was some other error while processing the request
+                    logger.LogError($"{DateTime.Now} Error: {ex}");
+                    messageError = "Error while processing your request, please try again later!";
+                }
+            }
+        }
+    }
+
+    protected override async Task OnInitializedAsync() {
+
+        if (authenticationState is not null) {
+            var authState = await authenticationState;
+            var user = authState?.User;
+
+            if (user is not null) {
+                if (user.Identity is not null && user.Identity.IsAuthenticated) {
+                    compra.UserNameCliente = user.Identity.Name ?? "";
+                }
+            }
+            compra.NombreCliente = compra.NombreCliente == null ? "" : compra.NombreCliente;
+            compra.ApellidosCliente = compra.ApellidosCliente == null ? "" : compra.ApellidosCliente;
+            compra.DireccionEnvio = compra.DireccionEnvio == null ? "" : compra.DireccionEnvio;
+            compra.NumeroTelefono = compra.NumeroTelefono == null ? "" : compra.NumeroTelefono;
+        }
+    }
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? authenticationState { get; set; }
+}
