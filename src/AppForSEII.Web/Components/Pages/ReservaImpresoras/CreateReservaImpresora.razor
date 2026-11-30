@@ -1,0 +1,188 @@
+@page "/reservaimpresoras/createreservaimpresora"
+@inject NavigationManager navigation
+@using AppForSEII.Web.Components.Shared
+@using AppForSEII.Web.API
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@inject IAppForSEIIAPIClient apiservice
+@inject ILogger<CreateReservaImpresora> logger
+@inject ReservaImpresoraStateContainer reservaState
+
+@attribute [Authorize]
+
+<h3>Finalizar reserva de impresoras</h3>
+
+@* reserva is the object that will be edited thanks to the form *@
+<EditForm Model="reserva" OnValidSubmit="OpenDialog">
+    <div class="row">
+        <DataAnnotationsValidator />
+        <ValidationSummary class="row alert alert-danger" />
+    </div>
+    <div class="row alert alert-danger" role="alert" hidden="@hideErrors">
+        <p id="ErrorsShown">Errors: @messageError</p>
+    </div>
+    <div class="row g-3">
+        <div class="col-md">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="reserva.NombreCliente" class="form-control" id="NombreCliente" />
+                <label for="NombreCliente">Nombre</label>
+            </div>
+        </div>
+        <div class="col-md">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="reserva.ApellidosCliente" class="form-control" id="ApellidosCliente" />
+                <label for="ApellidosCliente">Apellidos</label>
+            </div>
+        </div>
+        <div class="col-md">
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="reserva.DireccionFacturacion" class="form-control" id="DireccionFacturacion" />
+                <label for="DireccionFacturacion">Dirección de facturación</label>
+            </div>
+        </div>
+    </div>
+    <div class="row g-2">
+        <div class="col-md">
+            <div class="form-floating">
+                @*a dropdown for selecting the payment method*@
+                <InputSelect class="form-select" @bind-Value="reserva.MetodoPago" id="MetodoPago">
+                    @foreach (var metodo in Enum.GetValues<MetodoPago>()) {
+                        <option value="@metodo">@metodosPago[(int)metodo]</option>
+                    }
+                </InputSelect>
+                <label for="MetodoPago">Método de pago</label>
+            </div>
+        </div>
+        <div class="col-md">
+            <div class="form-floating">
+                @*this button will be used to ask the user if he wants to proceed to reserve the impresoras*@
+                <button class="btn btn-primary" type="submit" id="Submit" disabled="@(reserva.Items.Count == 0)">
+                    Confirmar reserva
+                </button>
+            </div>
+        </div>
+    </div>
+    <h4>Detalle de la reserva</h4>
+    <p>
+        <b>Precio total:</b> @reservaState.TotalPrice.ToString("N2") €
+        <button class="btn btn-outline-primary" type="button" @onclick="ModifyReservaItems" id="ModifyImpresoras">
+            Modificar impresoras
+        </button>
+    </p>
+
+    <div class="mh-100 table-responsive">
+        <table class="table table-condensed table-hover" id="TableOfReservaItems">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Modelo</th>
+                    <th>Tipo</th>
+                    <th>Descripción</th>
+                    <th>Tiempo de reserva</th>
+                    <th>Precio kWh</th>
+                    <th>Precio de reserva</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in reserva.Items) {
+                    <tr id="ImpresoraData_@item.Nombre">
+                        <td>@item.Nombre</td>
+                        <td>@item.Modelo</td>
+                        <td>@item.Tipo</td>
+                        <td>@item.Descripcion</td>
+                        <td>
+                            <InputSelect class="form-select" @bind-Value="item.TiempoReserva" id="@($"tiempo_{item.ImpresoraId}")">
+                                @foreach (var tiempo in Enum.GetValues<TiempoReserva>()) {
+                                    <option value="@tiempo">@tiempos[(int)tiempo]</option>
+                                }
+                            </InputSelect>
+                        </td>
+                        <td>@item.PrecioKilovatioHora.ToString("N2") €</td>
+                        <td>@item.PrecioReserva.ToString("N2") €</td>
+                        <td>@reservaState.SubtotalOf(item).ToString("N2") €</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</EditForm>
+
+@*a modal popup dialog for checking if user wants to proceed to reserve*@
+@if (DialogIsOpen)
+{
+    <Dialog Caption="Reservar impresoras"
+            Message="¿Quieres reservar las impresoras seleccionadas?"
+            OnClose="@OnDialogClose"
+            Type=Dialog.Category.SaveNot>
+    </Dialog>
+}
+
+@code {
+    private static readonly string[] metodosPago = { "Tarjeta de crédito", "PayPal", "Bizum" };
+    //el valor numérico del enum TiempoReserva del API es la posición en este array
+    private static readonly string[] tiempos = { "1 hora", "2 horas", "3 horas", "4 horas", "5 horas", "1 día", "2 días" };
+
+    private string messageError = "";
+    private bool hideErrors { get { return messageError.Length == 0; } }
+    private bool DialogIsOpen;
+    private ReservaImpresorasCreateDTO reserva => reservaState.Reserva;
+
+    private void ModifyReservaItems() {
+        navigation.NavigateTo("/reservaimpresoras/listimpresorasparareservar");
+    }
+
+    private void OpenDialog()
+    {
+        DialogIsOpen = true;
+    }
+
+    private async Task OnDialogClose(bool isOk) {
+
+        DialogIsOpen = false;
+        if (isOk) {
+            // Process the data introduced by the user if they are valid
+            if (reserva.Items.Count > 0) {
+                try {
+                    var creada = await apiservice.CreateReservaImpresoraAsync(reserva);
+                    reservaState.ReservaProcessed();
+                    navigation.NavigateTo($"/reservaimpresoras/detailreservaimpresora?ReservaID={creada.Id}");
+                }
+                catch (ApiException<ValidationProblemDetails> apiexceptionvalidation) {
+
+                    if (apiexceptionvalidation.Result.Errors.Values != null) {
+                        messageError = "";
+                        foreach (var errors in apiexceptionvalidation.Result.Errors.Values)
+                            //https://learn.microsoft.com/en-us/dotnet/api/system.string.join?view=net-7.0
+                            messageError = string.Join("(*) ", messageError, string.Join(" (*) ", errors));
+                    }
+                }
+                catch (Exception ex) when (ex is ApiException or HttpRequestException) {
+                    //we need to inform user that there was some other error while processing the request
+                    logger.LogError($"{DateTime.Now} Error: {ex}");
+                    messageError = "Error while processing your request, please try again later!";
+                }
+            }
+        }
+    }
+
+    protected override async Task OnInitializedAsync() {
+
+        if (authenticationState is not null) {
+            var authState = await authenticationState;
+            var user = authState?.User;
+
+            if (user is not null) {
+                if (user.Identity is not null && user.Identity.IsAuthenticated) {
+                    reserva.UserNameCliente = user.Identity.Name ?? "";
+                }
+            }
+            reserva.NombreCliente = reserva.NombreCliente == null ? "" : reserva.NombreCliente;
+            reserva.ApellidosCliente = reserva.ApellidosCliente == null ? "" : reserva.ApellidosCliente;
+            reserva.DireccionFacturacion = reserva.DireccionFacturacion == null ? "" : reserva.DireccionFacturacion;
+        }
+    }
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? authenticationState { get; set; }
+}
