@@ -1,5 +1,6 @@
 using AppForSEII.API.Controllers;
 using AppForSEII.API.DTOs.ReservaImpresoraDTOs;
+using Microsoft.AspNetCore.DataProtection.AuthenticatedEncryption.ConfigurationModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -54,6 +55,11 @@ namespace AppForSEII.UT.ReservaImpresorasController_test
                 _direccion, MetodoPago.TarjetaCredito, new List<ReservaImpresoraItemDTO>() {
                     new ReservaImpresoraItemDTO(1, _impresora1Nombre, "HP V2", TipoImpresora.Filamento, "Impresora de sobremesa", (TiempoReserva)99, 0.25m, 5.00m, 5.00m) });
 
+            var reservaNombreNoValido = new ReservaImpresorasCreateDTO(_userName, "Al", _apellidos,
+                _direccion, MetodoPago.TarjetaCredito, new List<ReservaImpresoraItemDTO>() {
+                    new ReservaImpresoraItemDTO(1, _impresora1Nombre, "HP V2", TipoImpresora.Filamento, "Impresora de sobremesa", (TiempoReserva)99, 0.25m, 5.00m, 5.00m) });
+
+
             var allTests = new List<object[]>
             {             //input for CreateReservaImpresora - Error expected
                 new object[] { reservaSinItems, "Error! You must include at least one impresora to be reserved" },
@@ -61,6 +67,7 @@ namespace AppForSEII.UT.ReservaImpresorasController_test
                 new object[] { reservaUsuarioNoRegistrado, "Error! UserName is not registered" },
                 new object[] { reservaImpresoraNoExiste, "Error! Impresora with id 99 does not exist" },
                 new object[] { reservaTiempoNoValido, "Error! The reservation time of 'HP' is not valid" },
+                new object[] { reservaNombreNoValido, "¡Error! El nombre debe tener al menos 3 caracteres"}
             };
 
             return allTests;
