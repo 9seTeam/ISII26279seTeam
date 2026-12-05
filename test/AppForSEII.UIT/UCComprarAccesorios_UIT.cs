@@ -37,8 +37,8 @@ namespace AppForSEII.UIT.CompraAccesorios {
 
         //mensajes de error de la página (AF7.1)
         private const string errorNombre = "Please, set your name";
-        private const string errorApellidos = "Please, set your surname";   // <- comprobar en el razor
-        private const string errorDireccion = "Please, set your address";    // <- comprobar en el razor
+        private const string errorApellidos = "Please, set your surname"; 
+        private const string errorDireccion = "Please, set your address";    
         private const string errorTelefono = "The NumeroTelefono field is required.";
 
         private ListAccesoriosParaComprar_PO selectaccesorios;
