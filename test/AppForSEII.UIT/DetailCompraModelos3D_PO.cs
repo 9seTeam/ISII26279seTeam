@@ -7,6 +7,7 @@ namespace AppForSEII.UIT.CompraModelos3D {
             : base(driver, output) {
         }
 
+
         private string TextOf(string id) => _driver.FindElement(By.Id(id)).Text.Trim();
 
         private bool Same(string campo, string actual, string expected) {
