@@ -7,6 +7,14 @@ on:
   push:
     branches:
       - 'Javier-ContinuosDelivery'
+  pull_request:
+    branches:
+      - 'development'
+    # paths:
+    #   - 'src/AppForSEII.API/**'
+
+    types: #triggers the workflow when a PR is closed.
+      - closed
   workflow_dispatch:
 
 jobs:
@@ -41,6 +49,10 @@ jobs:
           path: ${{env.DOTNET_ROOT}}/myapp
 
   deploy:
+    # This condition ensures that the pipeline ONLY runs if the PR was closed because it was merged.
+    # If the PR was closed without merging (rejected), the job will be skipped.
+    if: github.event.pull_request.merged == true
+
     runs-on: windows-latest
     needs: build
     permissions:
@@ -65,6 +77,7 @@ jobs:
         uses: azure/webapps-deploy@v3
         with:
           app-name: 'ISII26279seTeamwebapp'
-          slot-name: 'Production'
+          # slot-name: 'Production'
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_JAVIER }}
           package: .
           
