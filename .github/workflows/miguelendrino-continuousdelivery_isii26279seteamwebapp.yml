@@ -1,3 +1,4 @@
+
 # Docs for the Azure Web Apps Deploy action: https://github.com/Azure/webapps-deploy
 # More GitHub Actions for Azure: https://github.com/Azure/actions
 
@@ -9,23 +10,24 @@ on:
       - 'MiguelEndrino-ContinuousDelivery'
 
   pull_request:
-      branches:
-        - 'development'
-      # paths:
-      #   - 'src/AppForSEII.API**'
-      types: # triggers the workflow when a PR is closed.
-        - closed
+    branches:
+      - 'development'
+    # paths:
+    #   - 'src/AppForSEII.API**'
+    types:
+      - closed
 
   workflow_dispatch:
-
 
 jobs:
   build:
     runs-on: windows-latest
     permissions:
-      contents: read #This is required for actions/checkout
+      contents: read
+
     env:
       API: ./src/AppForSEII.API/AppForSEII.API.csproj
+      WEB: ./src/AppForSEII.Web/AppForSEII.Web.csproj
 
     steps:
       - uses: actions/checkout@v4
@@ -35,15 +37,16 @@ jobs:
         with:
           dotnet-version: '10.x'
 
+      # API - ORIGINAL
       - name: Restore dependencies
-        run: | 
-          dotnet restore ${{env.API}}
-          
+        run: |
+          dotnet restore ${{ env.API }}
+
       - name: Build with dotnet
-        run: dotnet build ${{env.API}} --configuration Release --no-restore
+        run: dotnet build ${{ env.API }} --configuration Release --no-restore
 
       - name: dotnet publish
-        run: dotnet publish ${{env.API}} -c Release -o "${{env.DOTNET_ROOT}}/myapp"
+        run: dotnet publish ${{ env.API }} -c Release -o "${{env.DOTNET_ROOT}}/myapp"
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
@@ -51,21 +54,38 @@ jobs:
           name: .net-app
           path: ${{env.DOTNET_ROOT}}/myapp
 
+      # WEB - NUEVO
+      - name: Restore WEB dependencies
+        run: dotnet restore ${{ env.WEB }}
+
+      - name: Build WEB with dotnet
+        run: dotnet build ${{ env.WEB }} --configuration Release --no-restore
+
+      - name: Publish WEB
+        run: dotnet publish ${{ env.WEB }} -c Release -o "${{ github.workspace }}/webapp"
+
+      - name: Upload WEB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-app
+          path: ${{ github.workspace }}/webapp
+
+  
   deploy:
 
     if: github.event.pull_request.merged == true
     runs-on: windows-latest
     needs: build
     permissions:
-      id-token: write #This is required for requesting the JWT
-      contents: read #This is required for actions/checkout
+      id-token: write
+      contents: read
 
     steps:
       - name: Download artifact from build job
         uses: actions/download-artifact@v4
         with:
           name: .net-app
-      
+
       - name: Login to Azure
         uses: azure/login@v2
         with:
@@ -81,4 +101,26 @@ jobs:
           #slot-name: 'Production'
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_MIGUEL }}
           package: .
-          
+
+  
+  deploy-web:
+
+    if: github.event.pull_request.merged == true
+    runs-on: windows-latest
+    needs: build
+    permissions:
+      contents: read
+
+    steps:
+      - name: Download WEB artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: web-app
+
+      - name: Deploy WEB to Azure Web App
+        id: deploy-to-webapp-web
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: 'ISII26279seTeamweb'
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_WEB }}
+          package: .
