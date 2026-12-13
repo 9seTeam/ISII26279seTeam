@@ -6,7 +6,7 @@ name: Build and deploy ASP.Net Core app to Azure Web App - ISII26279seTeamwebapp
 on:
   push:
     branches:
-      - 'MiguelEndrino-ContinuousDelivery'
+      - '250-arreglar-miguelendrino-continuousdelivery2'
 
   pull_request:
       branches:
