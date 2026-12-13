@@ -70,7 +70,7 @@ jobs:
           name: web-app
           path: ${{ github.workspace }}/webapp
 
-  # API - ORIGINAL, SIN CAMBIOS
+  
   deploy:
 
     if: github.event.pull_request.merged == true
@@ -102,7 +102,7 @@ jobs:
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_MIGUEL }}
           package: .
 
-  # WEB - NUEVO
+  
   deploy-web:
 
     if: github.event.pull_request.merged == true
