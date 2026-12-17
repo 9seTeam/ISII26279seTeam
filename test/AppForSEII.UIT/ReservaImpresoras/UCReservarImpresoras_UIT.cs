@@ -185,5 +185,41 @@ namespace AppForSEII.UIT.ReservaImpresoras {
             Assert.True(detailreserva.CheckListOfImpresoras(expectedItems),
                 "Error: impresoras of the reserva are not as expected");
         }
+
+
+        [Fact]
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void UC_IMP_ExamenSprint3(){
+          
+            var createreserva = new CreateReservaImpresoras_PO(_driver, _output);
+            var detailreserva = new DetailReservaImpresoras_PO(_driver, _output);
+           
+            InitialStepsForReservarImpresoras_UIT();
+
+            selectimpresoras.FilterImpresoras(impresoraNombre1, "");
+            selectimpresoras.SelectImpresoras(new List<string> { impresoraNombre1 });
+
+            selectimpresoras.FilterImpresoras("", impresoraTipo2);
+            selectimpresoras.SelectImpresoras(new List<string> { impresoraNombre2 });
+
+            selectimpresoras.ReserveImpresoras();
+
+            createreserva.PressModifyImpresoras();
+    
+            selectimpresoras.RemoveImpresora(impresoraNombre1);
+
+            selectimpresoras.ReserveImpresoras();
+
+            createreserva.FillInReservaInfo(nombreCliente, apellidosCliente, direccion, "Bizum");
+            createreserva.PressConfirmarYPagar();
+            createreserva.ConfirmDialog();
+
+            var expectedItems2 = new List<string[]> {
+                new string[] { impresoraNombre2, impresoraModelo2, impresoraTipo2, impresoraDesc2, "UnaHora",
+                    impresoraKwh2 + " €", impresoraReserva2 + " €", impresoraReserva2 + " €" }, };
+            Assert.True(detailreserva.CheckListOfImpresoras(expectedItems2),
+                "Error: impresoras of the reserva are not as expected");
+
+        }
     }
 }
