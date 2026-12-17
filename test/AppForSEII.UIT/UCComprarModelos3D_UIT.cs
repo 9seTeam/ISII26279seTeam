@@ -181,5 +181,42 @@ namespace AppForSEII.UIT.CompraModelos3D {
             Assert.True(detailcompra.CheckListOfModelos(expectedItems),
                 "Error: modelos of the compra are not as expected");
         }
+
+        [Fact]
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void UC_MOD_Examen_Sprint3() {
+            //Arrange
+            var createcompra = new CreateCompraModelos3D_PO(_driver, _output);
+            var detailcompra = new DetailCompraModelos3D_PO(_driver, _output);
+            //Act
+            InitialStepsForComprarModelos3D_UIT();
+
+            selectmodelos.FilterModelos("Dragon","");
+            selectmodelos.SelectModelos(new List<string> {"Dragon articulado"});
+
+            selectmodelos.FilterModelos("","Decoracion");
+            selectmodelos.SelectModelos(new List<string> {"Torre de Pisa figura"});
+
+            selectmodelos.BuyModelos();
+            createcompra.PressModifyModelos();
+            //quitamos el primero
+            selectmodelos.RemoveModelo("Dragon articulado");
+
+            selectmodelos.BuyModelos();
+            createcompra.FillInCompraInfo(nombreCliente, apellidosCliente, direccion, "Compra de examen", "PayPal");
+            createcompra.PressConfirmarYPagar();
+            createcompra.ConfirmDialog();
+
+            var expectedItems = new List<string[]> {
+                new string[] { modeloNombre2, modeloCategoria2, modeloFormato2, "1", modeloPrecio2 + " €", modeloPrecio2 + " €" }, };
+
+            //Assert
+            Assert.True(detailcompra.CheckCompraDetail(nombreCliente + " " + apellidosCliente, correoCliente,
+                direccion, "Compra de examen", "PayPal", modeloPrecio2 + " €"),
+                "Error: detail of the compra is not as expected");
+            
+            Assert.True(detailcompra.CheckListOfModelos(expectedItems),
+                "Error: modelos of the compra are not as expected");
+        }
     }
 }
