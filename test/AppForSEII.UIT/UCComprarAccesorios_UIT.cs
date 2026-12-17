@@ -185,5 +185,45 @@ namespace AppForSEII.UIT.CompraAccesorios {
             Assert.True(detailcompra.CheckListOfAccesorios(expectedItems),
                 "Error: accesorios of the compra are not as expected");
         }
+
+        [Fact]
+        [Trait("LevelTesting", "Funcional Testing")]
+        public void UC_ACC_EXAMENSPRINT3(){
+            var createcompra = new CreateCompraAccesorios_PO(_driver, _output);
+            var detailcompra = new DetailCompraAccesorios_PO(_driver, _output);
+            InitialStepsForComprarAccesorios_UIT();
+
+            //filtrar por categoria
+            selectaccesorios.FilterAccesorios("",accesorioCategoria1);
+            selectaccesorios.SelectAccesorios(new List<string> { accesorioNombre1 });
+            Thread.Sleep(500);
+            //Ponemos dos unidades
+            selectaccesorios.SetCantidad(accesorioNombre1, 2);
+            Thread.Sleep(500);
+            //Filtrar por nombre
+            selectaccesorios.FilterAccesorios("LimpiaFull","");
+            selectaccesorios.SelectAccesorios(new List<string> { accesorioNombre3 });
+            Thread.Sleep(500);
+            //Modificar y eliminar el primero
+            selectaccesorios.BuyAccesorios();
+            createcompra.PressModifyAccesorios();
+            selectaccesorios.RemoveAccesorio(accesorioNombre1);
+            Thread.Sleep(500);
+            //Comprarlo
+            selectaccesorios.BuyAccesorios();
+            createcompra.FillInCompraInfo(nombreCliente, apellidosCliente, direccion, telefono, "PayPal");
+            createcompra.PressConfirmarYPagar();
+            createcompra.ConfirmDialog();
+            Thread.Sleep(500);
+
+            var expectedItems = new List<string[]> {
+                new string[] { accesorioNombre3, accesorioCategoria3, accesorioCompat3, "1", accesorioPrecio3 + " €", accesorioPrecio3 + " €" }, };
+
+            Assert.True(detailcompra.CheckCompraDetail(nombreCliente + " " + apellidosCliente, direccion, telefono, "PayPal", DateTime.Now, accesorioPrecio3 + " €"),
+                "Error: detail of the compra is not as expected");
+
+            Assert.True(detailcompra.CheckListOfAccesorios(expectedItems),
+                "Error: accesorios of the compra are not as expected");
+        }
     }
 }
